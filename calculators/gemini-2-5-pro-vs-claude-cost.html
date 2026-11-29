@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini 2.5 Pro vs Claude 4 Cost Calculator | ml0x</title>
+<meta name="description" content="Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (>200K), caching, and monthly team spend.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gemini 2.5 Pro vs Claude 4 Cost Calculator">
+<meta property="og:description" content="Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (>200K), caching, and monthly team spend.">
+<meta property="og:url" content="https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Gemini 2.5 Pro vs Claude 4 Cost Calculator">
+<meta name="twitter:description" content="Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (>200K), caching, and monthly team spend.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s17-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s17-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s17-sample-btn:hover{background:#F5F5F3}
+.s17-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s17-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s17-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s17-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s17-diff-table th,.llm-calc table.s17-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s17-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s17-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s17-sample-btn{width:100%}.llm-calc table.s17-diff-table{font-size:11.5px}.llm-calc table.s17-diff-table th,.llm-calc table.s17-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gemini 2.5 Pro vs Claude 4 Cost Calculator","url":"https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html","description":"Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (>200K), caching, and monthly team spend.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Michael Lip","url":"https://zovo.one"},"publisher":{"@type":"Organization","name":"ml0x","url":"https://ml0x.com/"},"datePublished":"2026-11-29","dateModified":"2026-11-29"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Gemini 2.5 Pro always cheaper than Claude Sonnet 4?","acceptedAnswer":{"@type":"Answer","text":"On uncached prompts under 200K tokens, Gemini 2.5 Pro ($1.25/$10) undercuts Sonnet 4 ($3/$15) by roughly 40% to 55%. At 90% cache hit rates, Sonnet 4 narrows the input gap sharply."}},{"@type":"Question","name":"What happens when a Gemini 2.5 Pro prompt exceeds 200K tokens?","acceptedAnswer":{"@type":"Answer","text":"Google switches the entire request to the >200K tier ($2.50/1M input, $15/1M output), while Claude Sonnet 4 standard context caps at 200K tokens."}},{"@type":"Question","name":"How should I route a hybrid Gemini plus Claude coding workflow?","acceptedAnswer":{"@type":"Answer","text":"Send one-shot 300K codebase audits to Gemini 2.5 Pro, then hand the narrow file list to Claude Code on Sonnet 4 for cached iterative edits."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ml0x","item":"https://ml0x.com/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://ml0x.com/calculators/"},{"@type":"ListItem","position":3,"name":"Gemini 2.5 Pro vs Claude 4 Cost Calculator","item":"https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Gemini 2.5 Pro vs Claude 4 Cost Calculator</span></nav>
+  <h1>Gemini 2.5 Pro vs Claude 4 Cost Calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s17-gemini-2-5-pro-vs-claude-cost" rel="author">Michael Lip</a> &middot; Updated 29 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Gemini 2.5 Pro doubles its input rate once a prompt crosses 200K tokens, while Claude Sonnet 4 keeps a flat rate up to 200K with 90% cache read discounts. Slide your prompt size, thinking multiplier, and cache hit rate below to see which model wins.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="reqDay">Requests per day <span class="val-pill" id="reqDayVal">100</span></label><input id="reqDay" type="range" min="20" max="500" step="10" value="100"></div>
+        <div class="field"><label for="inputK">Input tokens per request <span class="val-pill" id="inputKVal">80K</span></label><input id="inputK" type="range" min="10" max="500" step="10" value="80"></div>
+        <div class="field"><label for="outputTok">Visible output tokens <span class="val-pill" id="outputTokVal">2,000</span></label><input id="outputTok" type="range" min="500" max="8000" step="250" value="2000"></div>
+        <div class="field"><label for="cacheRate">Context cache hit rate <span class="val-pill" id="cacheRateVal">75%</span></label><input id="cacheRate" type="range" min="0" max="95" step="5" value="75"></div>
+        <div class="field"><label for="claudeTier">Claude comparison model</label><select id="claudeTier">
+          <option value="sonnet4" selected>Claude Sonnet 4 ($3 / $15 per 1M)</option>
+          <option value="opus4">Claude Opus 4 ($15 / $75 per 1M)</option>
+          <option value="haiku35">Claude Haiku 3.5 ($0.80 / $4 per 1M)</option>
+        </select></div>
+        <div class="field"><label for="thinkMult">Thinking token multiplier <span class="val-pill" id="thinkMultVal">1.5x</span></label><input id="thinkMult" type="range" min="1.0" max="3.0" step="0.25" value="1.5"></div>
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Model Tier</th><th class='num'>Input $/1M</th><th class='num'>Output $/1M</th><th class='num'>Cost / 1K Reqs</th><th class='num'>Monthly Cost</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint17-ml0x-primary" data-mr-placement="s17_calc_gemini-2-5-pro-vs-claude-cost" aria-label="ml0x Engineering Kit">
+      <div class="s12-cro__tag">Most Popular &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Long-context prompts silently burn budget when thinking tokens and uncached prefixes stack up. Pair smart model routing with hard spend caps and compaction templates in the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for AI engineers choosing between Gemini 2.5 Pro and Claude 4 for long-context repo analysis, RAG synthesis, and coding agents.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s17-diff-wrap" data-cro="sprint17-diff-table">
+        <p class="s17-diff-title">Free sample vs full $29 pack</p>
+        <table class="s17-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Gemini vs Claude pricing sheet</td><td>Included (.md)</td><td><strong>Included + multi-model routing templates</strong></td></tr>
+          <tr><td>Long-context runaway cap</td><td>Manual billing alert</td><td><strong>Automated cost_guard.py session halt</strong></td></tr>
+          <tr><td>Context compaction workflow</td><td>Manual prompt trims</td><td><strong>Drop-in /compact and /handoff commands</strong></td></tr>
+          <tr><td>Shell and file guard hooks</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Verified unit tests</td><td>0 tests</td><td><strong>64 passing pytest unit tests</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s17-sample-wrap" data-cro="sprint17-sample-bar">
+        <button type="button" class="s17-sample-btn" id="s17SampleBtn" data-sample-download="ml0x-gemini-2-5-pro-vs-claude-cost.md">&#8595; Download Free Gemini vs Claude Cost Sheet (.md, instant)</button>
+        <div class="s17-proof-banner" id="s17ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-gemini-2-5-pro-vs-claude-cost.md. Get the full $29 production pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s17_ml0x_gemini-2-5-pro-vs-claude-cost" data-cta="s17_buy_gemini-2-5-pro-vs-claude-cost">Download Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/cheatsheet-pack/">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact context ceiling and routing rules inside the $29 pack</summary>
+        <pre class="s13-preview"><code># Long-context spend guard (cost_guard.py)
+export CLAUDE_MAX_USD=5.00
+export MAX_PROMPT_TOKENS=140000
+
+# Model escalation rule
+- Route 200K+ read-only repo scans to Gemini 2.5 Pro
+- Route multi-file edits to Sonnet 4 with 90% cache reads</code></pre>
+        <ul>
+          <li><strong>Hard Spend Protection (<code>cost_guard.py</code>)</strong>. PreToolUse and PostToolUse hook that tracks live session spend and halts runaway loops at your dollar cap.</li>
+          <li><strong>Safety and Velocity Hooks</strong>. <code>guard_bash.py</code>, <code>protect_files.py</code>, <code>format_on_edit.py</code>, and <code>notify.py</code> with 64 passing unit tests included.</li>
+          <li><strong>5 <code>CLAUDE.md</code> Templates + 8 Slash Commands</strong>. Drop-in <code>/plan</code>, <code>/review</code>, <code>/test-fix</code>, <code>/commit</code>, <code>/pr</code>, and <code>/handoff</code> workflows.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to route between Gemini 2.5 Pro and Claude 4</h2>
+    <div class="playbook">
+      <ol>
+      <li><strong>Watch the 200K prompt cliff on Gemini 2.5 Pro</strong>. Prompts under 200K bill $1.25 per 1M input and $10 per 1M output. Crossing 200K doubles input to $2.50 and lifts output to $15 across the entire prompt.</li>
+      <li><strong>Use Claude 90% cache reads for repeated tool loops</strong>. When an agent replays the same 80K repo context 30 times in a row, Anthropic 0.10x cache reads cut effective input cost to $0.30/1M on Sonnet 4.</li>
+      <li><strong>Budget for hidden thinking tokens on both models</strong>. Extended thinking and Gemini reasoning tokens bill at output rates. A 2x thinking multiplier often makes output tokens the biggest line item.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Is Gemini 2.5 Pro always cheaper than Claude Sonnet 4?</h3><p>On uncached prompts under 200K tokens, Gemini 2.5 Pro ($1.25/$10) undercuts Sonnet 4 ($3/$15) by roughly 40% to 55%. At 90% cache hit rates, Sonnet 4 narrows the input gap sharply.</p></div>
+    <div class="faq-item"><h3>What happens when a Gemini 2.5 Pro prompt exceeds 200K tokens?</h3><p>Google switches the entire request to the >200K tier ($2.50/1M input, $15/1M output), while Claude Sonnet 4 standard context caps at 200K tokens.</p></div>
+    <div class="faq-item"><h3>How should I route a hybrid Gemini plus Claude coding workflow?</h3><p>Send one-shot 300K codebase audits to Gemini 2.5 Pro, then hand the narrow file list to Claude Code on Sonnet 4 for cached iterative edits.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint17-postresult" aria-label="ml0x Engineering Kit">
+    <p class="s12-post__title">Keep long-context agents under budget with hard spend hooks</p>
+    <p class="s12-post__desc">Install cost_guard.py, 5 CLAUDE.md templates, and 8 slash commands in 60 seconds with the $29 Claude Code Workflow Pack.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s17_ml0x_gemini-2-5-pro-vs-claude-cost" data-cta="s17_post_gemini-2-5-pro-vs-claude-cost">Get Claude Code Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI cost and workflow calculators</h2>
+    <ul>
+      <li><a href="/calculators/openai-o3-vs-claude-sonnet-cost.html">OpenAI o3 vs Claude Sonnet 4</a>. Compare reasoning token multipliers across o3 and Sonnet 4.</li>
+      <li><a href="/calculators/prompt-caching-architecture-guide.html">Prompt caching architecture guide</a>. Model 5-minute and 1-hour cache write break-even turns.</li>
+      <li><a href="/calculators/context-window-rot-cost-calculator.html">Context window rot cost calculator</a>. See how bloated contexts degrade accuracy and add rework.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Pricing and rate limits reflect published 2026 provider rate cards.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261129-s17-gemini-2-5-pro-vs-claude-cost" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/claude-code-max-vs-api-breakeven.html">Claude Max vs API</a>
+    <a href="/calculators/openai-codex-vs-claude-code-cost.html">Codex vs Claude Code</a>
+    <a href="/calculators/gemini-2-5-pro-vs-claude-cost.html">Gemini 2.5 vs Claude</a>
+    <a href="/calculators/mcp-server-memory-footprint-calc.html">MCP memory footprint</a>
+    <a href="/calculators/agent-retry-loop-cost-calculator.html">Agent retry loop cost</a>
+    <a href="/calculators/llm-batch-processing-cost-calc.html">LLM batch cost</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const CLAUDE_MAP = {
+    sonnet4: { name: 'Claude Sonnet 4', inR: 3.00, outR: 15.00 },
+    opus4:   { name: 'Claude Opus 4', inR: 15.00, outR: 75.00 },
+    haiku35: { name: 'Claude Haiku 3.5', inR: 0.80, outR: 4.00 }
+  };
+
+  function calc() {
+    const reqDay = +$('reqDay').value;
+    const inputK = +$('inputK').value;
+    const outTok = +$('outputTok').value;
+    const cache = +$('cacheRate').value / 100;
+    const cl = CLAUDE_MAP[$('claudeTier').value];
+    const think = +$('thinkMult').value;
+
+    $('reqDayVal').textContent = reqDay;
+    $('inputKVal').textContent = inputK + 'K';
+    $('outputTokVal').textContent = outTok.toLocaleString();
+    $('cacheRateVal').textContent = Math.round(cache * 100) + '%';
+    $('thinkMultVal').textContent = think.toFixed(2).replace(/\.00$/, '.0') + 'x';
+
+    const moReqs = reqDay * 30;
+    const inM = inputK / 1000;
+    const effOutM = (outTok * think) / 1000000;
+
+    const gemTierHigh = inputK > 200;
+    const gemInR = gemTierHigh ? 2.50 : 1.25;
+    const gemOutR = gemTierHigh ? 15.00 : 10.00;
+    const gemReq = inM * ((1 - cache) * gemInR + cache * gemInR * 0.25) + effOutM * gemOutR;
+    const gemMo = gemReq * moReqs;
+
+    const clInEffective = Math.min(inputK, 200) / 1000;
+    const clReq = clInEffective * ((1 - cache) * cl.inR * 1.25 + cache * cl.inR * 0.10) + effOutM * cl.outR;
+    const clMo = clReq * moReqs;
+
+    const winner = gemMo <= clMo ? 'Gemini 2.5 Pro' : cl.name;
+    const savingsMo = Math.abs(clMo - gemMo);
+
+    $('kpis').innerHTML = `
+      <div class="kpi ${gemMo <= clMo ? 'kpi--ok' : ''}"><div class="kpi__label">Gemini 2.5 Pro / Mo</div><div class="kpi__val">$${Math.round(gemMo).toLocaleString()}</div><div class="kpi__sub">${gemTierHigh ? '>200K tier ($2.50/$15)' : '<=200K tier ($1.25/$10)'}</div></div>
+      <div class="kpi ${clMo < gemMo ? 'kpi--ok' : ''}"><div class="kpi__label">${cl.name} / Mo</div><div class="kpi__val">$${Math.round(clMo).toLocaleString()}</div><div class="kpi__sub">${inputK > 200 ? 'Capped at 200K window' : '90% cache read discount'}</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Monthly Savings</div><div class="kpi__val">$${Math.round(savingsMo).toLocaleString()}/mo</div><div class="kpi__sub">${winner} saves $${Math.round(savingsMo*12).toLocaleString()}/yr</div></div>
+      <div class="kpi"><div class="kpi__label">Effective Output / Req</div><div class="kpi__val">${Math.round(outTok*think).toLocaleString()} tok</div><div class="kpi__sub">Includes ${think.toFixed(2).replace(/\.00$/, '.0')}x thinking tokens</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. At ${reqDay} requests/day with ${inputK}K input and ${Math.round(cache*100)}% cache hits, ${winner} is cheaper by $${Math.round(savingsMo).toLocaleString()}/mo ($${Math.round(savingsMo*12).toLocaleString()}/yr). ${gemTierHigh ? 'Note that prompts over 200K trigger Gemini 2.5 Pro high-tier pricing ($2.50/$15) and exceed standard 200K Claude windows.' : 'Both models stay inside the standard 200K tier.'}`;
+
+    const rows = [
+      { name: 'Gemini 2.5 Pro (' + (gemTierHigh ? '>200K tier' : '<=200K tier') + ')', inR: gemInR, outR: gemOutR, kReq: gemReq * 1000, mo: gemMo, hi: gemMo <= clMo },
+      { name: cl.name + ' (90% cache reads)', inR: cl.inR, outR: cl.outR, kReq: clReq * 1000, mo: clMo, hi: clMo < gemMo }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">$${r.inR.toFixed(2)}</td><td class="num">$${r.outR.toFixed(2)}</td><td class="num">$${r.kReq.toFixed(2)}</td><td class="num">$${Math.round(r.mo).toLocaleString()}</td></tr>`).join('');
+
+    var badge = $('s13EchoBadge');
+    var pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `Gemini $${Math.round(gemMo)}/mo vs ${cl.name} $${Math.round(clMo)}/mo. ${winner} saves $${Math.round(savingsMo)}/mo`;
+    if (pBtn) pBtn.textContent = `Add Spend Guards to Save $${Math.round(savingsMo)}/mo ($29) →`;
+  }
+  ['reqDay','inputK','outputTok','cacheRate','claudeTier','thinkMult'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  var sampleBtn = $('s17SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var vals = Array.from(document.querySelectorAll('#kpis .kpi__val')).map(el => el.textContent.trim());
+      var md = [
+        '# ml0x Gemini 2.5 Pro vs Claude 4 Cost Sheet',
+        '# Generated from ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html',
+        '',
+        '## Live Comparison Snapshot',
+        '- Gemini 2.5 Pro monthly = ' + (vals[0] || '$0'),
+        '- Claude comparison monthly = ' + (vals[1] || '$0'),
+        '- Monthly savings = ' + (vals[2] || '$0/mo'),
+        '- Effective output per request = ' + (vals[3] || '0 tok'),
+        '',
+        '## Routing Notes',
+        '- Keep prompts below 200K on Gemini 2.5 Pro to avoid the 2x input tier jump.',
+        '- Use Anthropic 0.10x prompt cache reads on repetitive coding loops.'
+      ].join('\n');
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-gemini-2-5-pro-vs-claude-cost.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s17ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-gemini-2-5-pro-vs-claude-cost.md. Get the full $29 pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'gemini-2-5-pro-vs-claude-cost', file: 'ml0x-gemini-2-5-pro-vs-claude-cost.md' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'gemini-2-5-pro-vs-claude-cost'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

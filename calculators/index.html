@@ -67,10 +67,10 @@
         <button type="button" class="s13-hub-tab" data-tier="pl99" aria-pressed="false">$99 Agent Pipeline</button>
       </div>
     </div>
-    <p class="s13-hub-who" id="s13HubWho"><strong>Built for</strong> Developers running Claude Code or hybrid LLM coding agents daily who need hard spend caps &amp; safety hooks.</p>
-    <p class="s13-hub-files" id="s13HubFiles"><strong>Instant 10s download</strong> &mdash; <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
-    <p class="s13-hub-disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as <strong>BeLikeNative / AUTOM8 LLC</strong></p>
-    <button type="button" class="s13-hub-btn" id="s13HubBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s13_ml0x_calculators_hub_cc29" data-cta="s13_hub_cc29">Download Claude Code Workflow Pack &mdash; $29 &rarr;</button>
+    <p class="s13-hub-who" id="s13HubWho">Built for developers running Claude Code or hybrid LLM coding agents daily who need hard spend caps and safety hooks.</p>
+    <p class="s13-hub-files" id="s13HubFiles">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+    <p class="s13-hub-disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <button type="button" class="s13-hub-btn" id="s13HubBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s13_ml0x_calculators_hub_cc29" data-cta="s13_hub_cc29">Download Claude Code Workflow Pack ($29) &rarr;</button>
     <details>
       <summary id="s13HubPrevSummary">Preview exact sample lines inside the $29 Claude Code Pack</summary>
       <pre class="s13-hub-pre"><code id="s13HubPrevCode"># .claude/hooks/cost_guard.py (PreToolUse / PostToolUse excerpt)
@@ -84,6 +84,38 @@ python3 .claude/hooks/cost_guard.py --check-spend # exits 2 to block runaway loo
   </aside>
 
   <div class="grid-2">
+    <a href="/calculators/claude-code-max-vs-api-breakeven.html" class="link-card">
+      <div class="link-card__title">Claude Code Max vs API Breakeven Calculator</div>
+      <p class="link-card__desc">Compare Claude Max $100 and $200 plans against Anthropic API billing across daily turns, 90% prompt caching, and Opus 4 vs Sonnet 4 splits.</p>
+    </a>
+    <a href="/calculators/openai-codex-vs-claude-code-cost.html" class="link-card">
+      <div class="link-card__title">OpenAI Codex vs Claude Code Cost Calculator</div>
+      <p class="link-card__desc">Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.</p>
+    </a>
+    <a href="/calculators/gemini-2-5-pro-vs-claude-cost.html" class="link-card">
+      <div class="link-card__title">Gemini 2.5 Pro vs Claude 4 Cost Calculator</div>
+      <p class="link-card__desc">Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (&gt;200K), caching, and monthly team spend.</p>
+    </a>
+    <a href="/calculators/mcp-server-memory-footprint-calc.html" class="link-card">
+      <div class="link-card__title">MCP Server Memory Footprint Calculator</div>
+      <p class="link-card__desc">Estimate local RAM, idle CPU, and Claude Code context-window token bloat from active MCP servers across Node, Python, Docker, and Go runtimes.</p>
+    </a>
+    <a href="/calculators/agent-retry-loop-cost-calculator.html" class="link-card">
+      <div class="link-card__title">Agent Retry Loop Cost Calculator</div>
+      <p class="link-card__desc">Model exponential token burn when coding agents loop on failing tests and calculate exact monthly savings from hard max-retry and dollar caps.</p>
+    </a>
+    <a href="/calculators/embedding-vector-db-cost-calculator.html" class="link-card">
+      <div class="link-card__title">Embedding and Vector DB Cost Calculator</div>
+      <p class="link-card__desc">Calculate monthly embedding API bills and vector database RAM across Pinecone, Qdrant, pgvector, and Turbopuffer by corpus size and dimensions.</p>
+    </a>
+    <a href="/calculators/llm-batch-processing-cost-calc.html" class="link-card">
+      <div class="link-card__title">LLM Batch Processing Cost Calculator</div>
+      <p class="link-card__desc">Calculate 50% offline Batch API savings across Claude Sonnet 4, Opus 4, GPT-4.1, and Gemini 2.5 Pro by job volume, token shape, and SLA window.</p>
+    </a>
+    <a href="/calculators/ai-codebase-indexing-token-cost.html" class="link-card">
+      <div class="link-card__title">AI Codebase Indexing Token Cost Calculator</div>
+      <p class="link-card__desc">Estimate token counts, initial indexing bills, and daily incremental re-index costs for repositories from 10K to 2M lines of code across AI tools.</p>
+    </a>
     <a href="/calculators/ai-stack-cost-audit.html" class="link-card">
       <div class="link-card__title">AI Stack Cost Audit Wizard</div>
       <p class="link-card__desc">Audit your AI coding stack in 15 seconds. Enter team size, agent, and monthly spend to calculate annual waste and download a custom report.</p>
@@ -138,7 +170,7 @@ python3 .claude/hooks/cost_guard.py --check-spend # exits 2 to block runaway loo
     </a>
     <a href="/calculators/rag-chunk-size-token-calculator.html" class="link-card">
       <div class="link-card__title">RAG Chunk Size &amp; Token Cost Calculator</div>
-      <p class="link-card__desc">Optimize RAG chunk size (128 to 2048 tokens), overlap percent, top-K retrieval context, and monthly LLM generation token cost.</p>
+      <p class="link-card__desc">Size RAG chunk length (128 to 2048 tokens), overlap percent, top-K retrieval context, and monthly LLM generation token cost.</p>
     </a>
     <a href="/calculators/multi-agent-orchestration-cost.html" class="link-card">
       <div class="link-card__title">Multi-Agent Orchestration Cost Calculator</div>
@@ -430,27 +462,27 @@ python3 .claude/hooks/cost_guard.py --check-spend # exits 2 to block runaway loo
 (function(){
   var TIERS = {
     cs9: {
-      who: '<strong>Built for</strong> ML &amp; infra engineers sizing GPUs, VRAM, and $/1M tokens who want print-ready formulas &amp; serving flags.',
-      files: '<strong>Instant 10s download</strong> &mdash; <code>12 PDF Sheets + Markdown + HTML + vLLM/Quant Matrix CSV</code>',
-      btn: 'Download ML Systems Cheatsheet Pack — $9 →',
+      who: 'Built for ML and infra engineers sizing GPUs, VRAM, and $/1M tokens who want print-ready formulas and serving flags.',
+      files: 'Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + vLLM/Quant Matrix CSV</code>',
+      btn: 'Download ML Systems Cheatsheet Pack ($9) →',
       url: 'https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s13_ml0x_calculators_hub_cs9',
       cta: 's13_hub_cs9',
       summary: 'Preview exact sample lines inside the $9 Cheatsheet Pack',
       code: '# vllm-fp8-sizing.sh (included in Quantization & Serving Sheet)\nvllm serve meta-llama/Llama-3.3-70B-Instruct \\\n  --tensor-parallel-size 2 --quantization fp8 --kv-cache-dtype fp8 \\\n  --gpu-memory-utilization 0.92 --max-model-len 32768\n\n# gpu-rooflines-2026.csv (excerpt)\ngpu,vram_gb,bw_tb_s,fp8_tflops,ridge_batch_70b,cloud_hr_usd\nH200_SXM,141,4.8,1979,48,3.40\nB200_SXM,192,8.0,4500,64,5.80'
     },
     cc29: {
-      who: '<strong>Built for</strong> Developers running Claude Code or hybrid LLM coding agents daily who need hard spend caps &amp; safety hooks.',
-      files: '<strong>Instant 10s download</strong> &mdash; <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code>',
-      btn: 'Download Claude Code Workflow Pack — $29 →',
+      who: 'Built for developers running Claude Code or hybrid LLM coding agents daily who need hard spend caps and safety hooks.',
+      files: 'Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code>',
+      btn: 'Download Claude Code Workflow Pack ($29) →',
       url: 'https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s13_ml0x_calculators_hub_cc29',
       cta: 's13_hub_cc29',
       summary: 'Preview exact sample lines inside the $29 Claude Code Pack',
       code: '# .claude/hooks/cost_guard.py (PreToolUse / PostToolUse excerpt)\nexport CLAUDE_MAX_USD=5.00\npython3 .claude/hooks/cost_guard.py --check-spend # exits 2 to block runaway loops\n\n# CLAUDE.md (Routing & Prompt-Cache Discipline excerpt)\n- Default model is sonnet-4; escalate to opus-4 only on /plan or multi-file refactors\n- Keep system prefix static for >=85% Anthropic prompt-cache hits'
     },
     pl99: {
-      who: '<strong>Built for</strong> Teams &amp; solo builders shipping autonomous multi-step AI pipelines in production with deterministic quality gates.',
-      files: '<strong>Instant 10s download</strong> &mdash; <code>1,160-Line 100x CLI + Parallel Runner + NASA P10 YAML Gates + 13 Research Docs</code>',
-      btn: 'Download ml0x Agent Pipeline — $99 →',
+      who: 'Built for teams and solo builders shipping autonomous multi-step AI pipelines in production with deterministic quality gates.',
+      files: 'Instant 10s download. <code>1,160-Line 100x CLI + Parallel Runner + NASA P10 YAML Gates + 13 Research Docs</code>',
+      btn: 'Download ml0x Agent Pipeline ($99) →',
       url: 'https://buy.stripe.com/28E3cw8My2Bq0tvgjj43S0t?client_reference_id=s13_ml0x_calculators_hub_pl99',
       cta: 's13_hub_pl99',
       summary: 'Preview exact sample lines inside the $99 ml0x Agent Pipeline',

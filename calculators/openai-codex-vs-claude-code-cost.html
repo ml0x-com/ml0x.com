@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI Codex vs Claude Code Cost Calculator | ml0x</title>
+<meta name="description" content="Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenAI Codex vs Claude Code Cost Calculator">
+<meta property="og:description" content="Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.">
+<meta property="og:url" content="https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OpenAI Codex vs Claude Code Cost Calculator">
+<meta name="twitter:description" content="Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s17-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s17-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s17-sample-btn:hover{background:#F5F5F3}
+.s17-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s17-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s17-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s17-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s17-diff-table th,.llm-calc table.s17-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s17-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s17-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s17-sample-btn{width:100%}.llm-calc table.s17-diff-table{font-size:11.5px}.llm-calc table.s17-diff-table th,.llm-calc table.s17-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenAI Codex vs Claude Code Cost Calculator","url":"https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html","description":"Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Michael Lip","url":"https://zovo.one"},"publisher":{"@type":"Organization","name":"ml0x","url":"https://ml0x.com/"},"datePublished":"2026-11-29","dateModified":"2026-11-29"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is OpenAI Codex CLI cheaper than Claude Code on the API?","acceptedAnswer":{"@type":"Answer","text":"On o4-mini, Codex CLI is usually 45% to 65% cheaper than Claude Sonnet 4 at low cache hit rates. Once Anthropic 90% prompt caching hits 85%+, Sonnet 4 narrows the gap on large contexts."}},{"@type":"Question","name":"How does ChatGPT Pro ($200) compare to Claude Max ($200)?","acceptedAnswer":{"@type":"Answer","text":"Both charge $200/mo per seat. Compare your estimated per-seat API bill above against $200 to see whether flat-rate subscriptions beat pay-as-you-go billing."}},{"@type":"Question","name":"Can a team run Codex CLI and Claude Code together?","acceptedAnswer":{"@type":"Answer","text":"Yes. Many teams use Codex CLI with o4-mini for bulk test generation and Claude Code with Sonnet 4 plus guard hooks for complex multi-file refactors."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ml0x","item":"https://ml0x.com/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://ml0x.com/calculators/"},{"@type":"ListItem","position":3,"name":"OpenAI Codex vs Claude Code Cost Calculator","item":"https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>OpenAI Codex vs Claude Code Cost Calculator</span></nav>
+  <h1>OpenAI Codex vs Claude Code Cost Calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s17-openai-codex-vs-claude-code-cost" rel="author">Michael Lip</a> &middot; Updated 29 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>OpenAI Codex CLI and Claude Code price tokens differently once prompt caching and reasoning effort kick in. Enter your team size, daily turn volume, and model choices below to compare exact monthly bills side by side.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="seats">Engineering seats <span class="val-pill" id="seatsVal">5 seats</span></label><input id="seats" type="range" min="1" max="50" step="1" value="5"></div>
+        <div class="field"><label for="turnsDay">Turns per seat daily <span class="val-pill" id="turnsDayVal">55</span></label><input id="turnsDay" type="range" min="15" max="200" step="5" value="55"></div>
+        <div class="field"><label for="ctxK">Average prompt context <span class="val-pill" id="ctxKVal">45K</span></label><input id="ctxK" type="range" min="10" max="150" step="5" value="45"></div>
+        <div class="field"><label for="codexModel">OpenAI Codex model</label><select id="codexModel">
+          <option value="o4mini" selected>o4-mini ($1.10 / $4.40 per 1M)</option>
+          <option value="gpt41">GPT-4.1 ($2.00 / $8.00 per 1M)</option>
+          <option value="o3">o3 ($2.00 / $8.00 + 2.2x reasoning)</option>
+        </select></div>
+        <div class="field"><label for="claudeModel">Claude Code model</label><select id="claudeModel">
+          <option value="sonnet4" selected>Claude Sonnet 4 ($3 / $15 per 1M)</option>
+          <option value="hybrid">Hybrid 80/20 Sonnet 4 + Opus 4</option>
+          <option value="opus4">Claude Opus 4 ($15 / $75 per 1M)</option>
+        </select></div>
+        <div class="field"><label for="cachePct">Prompt cache hit rate <span class="val-pill" id="cachePctVal">80%</span></label><input id="cachePct" type="range" min="0" max="95" step="5" value="80"></div>
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Coding Agent Stack</th><th class='num'>Per Seat / Mo</th><th class='num'>Team Monthly</th><th class='num'>Team Annual</th><th class='num'>Cache Discount</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint17-ml0x-primary" data-mr-placement="s17_calc_openai-codex-vs-claude-code-cost" aria-label="ml0x Engineering Kit">
+      <div class="s12-cro__tag">Most Popular &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Running Claude Code or a mixed Codex plus Claude team without hard guardrails lets a single verbose thread blow past $200 per seat. Lock down spend caps, shell guards, and cache-safe templates with the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for engineering leads and staff developers budgeting OpenAI Codex CLI against Claude Code across 1 to 50 seats.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s17-diff-wrap" data-cro="sprint17-diff-table">
+        <p class="s17-diff-title">Free sample vs full $29 pack</p>
+        <table class="s17-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Codex vs Claude cost sheet</td><td>Included (.md)</td><td><strong>Included + full hybrid routing templates</strong></td></tr>
+          <tr><td>Per-session spend guard</td><td>Manual billing cap</td><td><strong>cost_guard.py PreToolUse hook (exits 2)</strong></td></tr>
+          <tr><td>Dangerous command block</td><td>Not included</td><td><strong>guard_bash.py blocks rm -rf and force pushes</strong></td></tr>
+          <tr><td>Standardized slash commands</td><td>Not included</td><td><strong>8 workflows (/plan, /review, /test-fix, /pr)</strong></td></tr>
+          <tr><td>Automated pytest suite</td><td>0 tests</td><td><strong>64 passing unit tests included</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s17-sample-wrap" data-cro="sprint17-sample-bar">
+        <button type="button" class="s17-sample-btn" id="s17SampleBtn" data-sample-download="ml0x-codex-vs-claude-code-cost.md">&#8595; Download Free Codex vs Claude Cost Sheet (.md, instant)</button>
+        <div class="s17-proof-banner" id="s17ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-codex-vs-claude-code-cost.md. Get the full $29 production pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s17_ml0x_openai-codex-vs-claude-code-cost" data-cta="s17_buy_openai-codex-vs-claude-code-cost">Download Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/cheatsheet-pack/">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact hybrid model routing and guard hooks inside the $29 pack</summary>
+        <pre class="s13-preview"><code># Hybrid terminal coding guard (cost_guard.py)
+export CLAUDE_MAX_USD=6.00
+export CLAUDE_DAILY_BUDGET_USD=25.00
+
+# Workspace routing rule
+- Use Sonnet 4 with 85%+ cache reads for iterative edits
+- Run /compact before context passes 100K tokens</code></pre>
+        <ul>
+          <li><strong>Hard Spend Protection (<code>cost_guard.py</code>)</strong>. PreToolUse and PostToolUse hook that tracks live session spend and halts runaway loops at your dollar cap.</li>
+          <li><strong>Safety and Velocity Hooks</strong>. <code>guard_bash.py</code>, <code>protect_files.py</code>, <code>format_on_edit.py</code>, and <code>notify.py</code> with 64 passing unit tests included.</li>
+          <li><strong>5 <code>CLAUDE.md</code> Templates + 8 Slash Commands</strong>. Drop-in <code>/plan</code>, <code>/review</code>, <code>/test-fix</code>, <code>/commit</code>, <code>/pr</code>, and <code>/handoff</code> workflows.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How teams cut terminal coding agent bills across both stacks</h2>
+    <div class="playbook">
+      <ol>
+      <li><strong>Watch Anthropic 90% cache reads vs OpenAI 50% cache reads</strong>. Anthropic discounts cached input tokens by 90%, while OpenAI automatic prompt caching discounts cached inputs by 50%. On long multi-turn threads, Anthropic caching closes much of the sticker-price gap.</li>
+      <li><strong>Account for hidden reasoning tokens on o3</strong>. OpenAI o3 bills internal reasoning tokens as output tokens. A 1,200-token visible diff can bill 2,600+ output tokens when reasoning effort is high.</li>
+      <li><strong>Use flat-rate plans for power users and API keys for light users</strong>. Put top-quartile coders on Claude Max $100/$200 or ChatGPT Pro $200, and keep occasional contributors on capped API keys.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Is OpenAI Codex CLI cheaper than Claude Code on the API?</h3><p>On o4-mini, Codex CLI is usually 45% to 65% cheaper than Claude Sonnet 4 at low cache hit rates. Once Anthropic 90% prompt caching hits 85%+, Sonnet 4 narrows the gap on large contexts.</p></div>
+    <div class="faq-item"><h3>How does ChatGPT Pro ($200) compare to Claude Max ($200)?</h3><p>Both charge $200/mo per seat. Compare your estimated per-seat API bill above against $200 to see whether flat-rate subscriptions beat pay-as-you-go billing.</p></div>
+    <div class="faq-item"><h3>Can a team run Codex CLI and Claude Code together?</h3><p>Yes. Many teams use Codex CLI with o4-mini for bulk test generation and Claude Code with Sonnet 4 plus guard hooks for complex multi-file refactors.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint17-postresult" aria-label="ml0x Engineering Kit">
+    <p class="s12-post__title">Standardize Claude Code guardrails across every seat on your team</p>
+    <p class="s12-post__desc">Drop 5 Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands into any repo with the $29 Claude Code Workflow Pack.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s17_ml0x_openai-codex-vs-claude-code-cost" data-cta="s17_post_openai-codex-vs-claude-code-cost">Get Claude Code Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI cost and workflow calculators</h2>
+    <ul>
+      <li><a href="/calculators/claude-code-vs-codex-cli-cost.html">Claude Code vs Codex CLI cost</a>. Detailed single-seat comparison with Max $100 and Plus $20.</li>
+      <li><a href="/calculators/claude-code-max-vs-api-breakeven.html">Claude Code Max vs API breakeven</a>. Find the exact daily turn count where Max beats API.</li>
+      <li><a href="/calculators/deepseek-v3-vs-claude-sonnet-coding.html">DeepSeek V3 vs Claude Sonnet 4</a>. Compare budget open-weight coding APIs against Sonnet 4.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Pricing and rate limits reflect published 2026 provider rate cards.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261129-s17-openai-codex-vs-claude-code-cost" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/claude-code-max-vs-api-breakeven.html">Claude Max vs API</a>
+    <a href="/calculators/openai-codex-vs-claude-code-cost.html">Codex vs Claude Code</a>
+    <a href="/calculators/gemini-2-5-pro-vs-claude-cost.html">Gemini 2.5 vs Claude</a>
+    <a href="/calculators/mcp-server-memory-footprint-calc.html">MCP memory footprint</a>
+    <a href="/calculators/agent-retry-loop-cost-calculator.html">Agent retry loop cost</a>
+    <a href="/calculators/llm-batch-processing-cost-calc.html">LLM batch cost</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const CODEX = {
+    o4mini: { name: 'Codex CLI (o4-mini API)', inR: 1.10, outR: 4.40, reason: 1.4 },
+    gpt41:  { name: 'Codex CLI (GPT-4.1 API)', inR: 2.00, outR: 8.00, reason: 1.0 },
+    o3:     { name: 'Codex CLI (o3 API)', inR: 2.00, outR: 8.00, reason: 2.2 }
+  };
+  const CLAUDE = {
+    sonnet4: { name: 'Claude Code (Sonnet 4 API)', inR: 3.00, outR: 15.00 },
+    hybrid:  { name: 'Claude Code (80/20 Sonnet+Opus)', inR: 5.40, outR: 27.00 },
+    opus4:   { name: 'Claude Code (Opus 4 API)', inR: 15.00, outR: 75.00 }
+  };
+
+  function calc() {
+    const seats = +$('seats').value;
+    const turns = +$('turnsDay').value;
+    const ctxK = +$('ctxK').value;
+    const cm = CODEX[$('codexModel').value];
+    const cl = CLAUDE[$('claudeModel').value];
+    const cache = +$('cachePct').value / 100;
+
+    $('seatsVal').textContent = seats + (seats === 1 ? ' seat' : ' seats');
+    $('turnsDayVal').textContent = turns;
+    $('ctxKVal').textContent = ctxK + 'K';
+    $('cachePctVal').textContent = Math.round(cache * 100) + '%';
+
+    const moTurns = turns * 22;
+    const inM = ctxK / 1000;
+    const outM = 1200 / 1000000;
+
+    const codexTurn = inM * ((1 - cache) * cm.inR + cache * cm.inR * 0.50) + (outM * cm.reason * cm.outR);
+    const claudeTurn = inM * ((1 - cache) * cl.inR * 1.25 + cache * cl.inR * 0.10) + (outM * cl.outR);
+
+    const codexSeat = codexTurn * moTurns;
+    const claudeSeat = claudeTurn * moTurns;
+    const max200Seat = 200;
+
+    const codexTeam = codexSeat * seats;
+    const claudeTeam = claudeSeat * seats;
+    const maxTeam = max200Seat * seats;
+
+    const bestCost = Math.min(codexTeam, claudeTeam, maxTeam);
+    const winner = bestCost === codexTeam ? cm.name : (bestCost === claudeTeam ? cl.name : 'Claude Max 20x ($200/seat)');
+    const spread = Math.abs(claudeTeam - codexTeam);
+
+    $('kpis').innerHTML = `
+      <div class="kpi ${codexTeam <= claudeTeam ? 'kpi--ok' : ''}"><div class="kpi__label">Codex Team / Mo</div><div class="kpi__val">$${Math.round(codexTeam).toLocaleString()}</div><div class="kpi__sub">$${Math.round(codexSeat).toLocaleString()}/seat (${cm.name.split('(')[1].replace(')','')})</div></div>
+      <div class="kpi ${claudeTeam < codexTeam ? 'kpi--ok' : ''}"><div class="kpi__label">Claude API Team / Mo</div><div class="kpi__val">$${Math.round(claudeTeam).toLocaleString()}</div><div class="kpi__sub">$${Math.round(claudeSeat).toLocaleString()}/seat (90% cache reads)</div></div>
+      <div class="kpi"><div class="kpi__label">Claude Max $200 Team</div><div class="kpi__val">$${Math.round(maxTeam).toLocaleString()}</div><div class="kpi__sub">Flat $200/seat across ${seats} seat${seats>1?'s':''}</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">API Monthly Spread</div><div class="kpi__val">$${Math.round(spread).toLocaleString()}/mo</div><div class="kpi__sub">${claudeTeam > codexTeam ? 'Codex API lower' : 'Claude API lower'}</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. For ${seats} seat${seats>1?'s':''} running ${turns} turns/day at ${ctxK}K context (${Math.round(cache*100)}% cache hits), ${winner} is the lowest-cost stack at $${Math.round(bestCost).toLocaleString()}/mo ($${Math.round(bestCost*12).toLocaleString()}/yr).`;
+
+    const rows = [
+      { name: cm.name, seat: codexSeat, team: codexTeam, disc: '50% cached input', hi: bestCost === codexTeam },
+      { name: cl.name, seat: claudeSeat, team: claudeTeam, disc: '90% cached input', hi: bestCost === claudeTeam },
+      { name: 'Claude Max 20x ($200/seat)', seat: 200, team: maxTeam, disc: 'Flat-rate cap', hi: bestCost === maxTeam },
+      { name: 'ChatGPT Pro ($200/seat)', seat: 200, team: maxTeam, disc: 'Flat-rate cap', hi: false }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">$${Math.round(r.seat).toLocaleString()}</td><td class="num">$${Math.round(r.team).toLocaleString()}</td><td class="num">$${Math.round(r.team*12).toLocaleString()}</td><td class="num">${r.disc}</td></tr>`).join('');
+
+    var badge = $('s13EchoBadge');
+    var pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `${seats} seats modeled. Codex $${Math.round(codexTeam)}/mo vs Claude $${Math.round(claudeTeam)}/mo (${winner} wins)`;
+    if (pBtn) pBtn.textContent = `Protect Your ${seats}-Seat Agent Budget ($29) →`;
+  }
+  ['seats','turnsDay','ctxK','codexModel','claudeModel','cachePct'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  var sampleBtn = $('s17SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var vals = Array.from(document.querySelectorAll('#kpis .kpi__val')).map(el => el.textContent.trim());
+      var md = [
+        '# ml0x OpenAI Codex vs Claude Code Cost Sheet',
+        '# Generated from ml0x.com/calculators/openai-codex-vs-claude-code-cost.html',
+        '',
+        '## Live Team Cost Snapshot',
+        '- Codex team monthly = ' + (vals[0] || '$0'),
+        '- Claude API team monthly = ' + (vals[1] || '$0'),
+        '- Claude Max $200 team = ' + (vals[2] || '$0'),
+        '- Monthly API spread = ' + (vals[3] || '$0/mo'),
+        '',
+        '## Guardrail Checklist',
+        '- Cap per-session API spend with cost_guard.py before rolling out to a team.',
+        '- Keep shared repo prompts static so cache hit rates stay above 80%.'
+      ].join('\n');
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-codex-vs-claude-code-cost.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s17ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-codex-vs-claude-code-cost.md. Get the full $29 pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'openai-codex-vs-claude-code-cost', file: 'ml0x-codex-vs-claude-code-cost.md' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'openai-codex-vs-claude-code-cost'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

@@ -10,9 +10,19 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (74 Free Browser Tools)
+## Interactive AI Engineering, LLM & GPU Calculators (82 Free Browser Tools)
 
-- [All Calculators Directory](https://ml0x.com/calculators/): Complete index of all interactive client-side ML, LLM, and GPU calculators.
+- [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### Agent and Token Cost Calculators (Sprint 17)
+- [Claude Code Max vs API Breakeven Calculator](https://ml0x.com/calculators/claude-code-max-vs-api-breakeven.html) Compare Claude Max $100 and $200 plans against Anthropic API billing across daily turns, 90% prompt caching, and Opus 4 vs Sonnet 4 splits.
+- [OpenAI Codex vs Claude Code Cost Calculator](https://ml0x.com/calculators/openai-codex-vs-claude-code-cost.html) Compare OpenAI Codex CLI (o4-mini, o3, GPT-4.1) against Claude Code (Sonnet 4, Opus 4, Max $200) across daily agent turns, caching, and team seats.
+- [Gemini 2.5 Pro vs Claude 4 Cost Calculator](https://ml0x.com/calculators/gemini-2-5-pro-vs-claude-cost.html) Compare Gemini 2.5 Pro long-context pricing against Claude Sonnet 4 and Opus 4 across prompt size tiers (>200K), caching, and monthly team spend.
+- [MCP Server Memory Footprint Calculator](https://ml0x.com/calculators/mcp-server-memory-footprint-calc.html) Estimate local RAM, idle CPU, and Claude Code context-window token bloat from active MCP servers across Node, Python, Docker, and Go runtimes.
+- [Agent Retry Loop Cost Calculator](https://ml0x.com/calculators/agent-retry-loop-cost-calculator.html) Model exponential token burn when coding agents loop on failing tests and calculate exact monthly savings from hard max-retry and dollar caps.
+- [Embedding and Vector DB Cost Calculator](https://ml0x.com/calculators/embedding-vector-db-cost-calculator.html) Calculate monthly embedding API bills and vector database RAM across Pinecone, Qdrant, pgvector, and Turbopuffer by corpus size and dimensions.
+- [LLM Batch Processing Cost Calculator](https://ml0x.com/calculators/llm-batch-processing-cost-calc.html) Calculate 50% offline Batch API savings across Claude Sonnet 4, Opus 4, GPT-4.1, and Gemini 2.5 Pro by job volume, token shape, and SLA window.
+- [AI Codebase Indexing Token Cost Calculator](https://ml0x.com/calculators/ai-codebase-indexing-token-cost.html) Estimate token counts, initial indexing bills, and daily incremental re-index costs for repositories from 10K to 2M lines of code across AI tools.
 
 ### AI Stack Cost Audit & Cost-Cutting Guides (Sprint 16)
 - [AI Stack Cost Audit Wizard](https://ml0x.com/calculators/ai-stack-cost-audit.html) — Audit your AI coding stack in 15 seconds. Enter team size, agent, and monthly spend to calculate annual waste and download a custom report.
