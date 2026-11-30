@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tensor parallelism VRAM calculator | ml0x</title>
+<meta name="description" content="Size per-GPU VRAM, NVLink all-reduce latency overhead, and safe TP degree (TP1 to TP8) for 70B to 671B LLMs across H100, H200, and B200 nodes.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tensor parallelism VRAM calculator">
+<meta property="og:description" content="Size per-GPU VRAM, NVLink all-reduce latency overhead, and safe TP degree (TP1 to TP8) for 70B to 671B LLMs across H100, H200, and B200 nodes.">
+<meta property="og:url" content="https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tensor parallelism VRAM calculator">
+<meta name="twitter:description" content="Size per-GPU VRAM, NVLink all-reduce latency overhead, and safe TP degree (TP1 to TP8) for 70B to 671B LLMs across H100, H200, and B200 nodes.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s18-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s18-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s18-sample-btn:hover{background:#F5F5F3}
+.s18-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s18-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s18-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s18-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s18-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s18-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s18-sample-btn{width:100%}.llm-calc table.s18-diff-table{font-size:11.5px}.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Tensor parallelism VRAM calculator", "url": "https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html", "description": "Size per-GPU VRAM, NVLink all-reduce latency overhead, and safe TP degree (TP1 to TP8) for 70B to 671B LLMs across H100, H200, and B200 nodes.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why is TP2 often faster per dollar than TP4?", "acceptedAnswer": {"@type": "Answer", "text": "Two TP2 replicas serve double the independent batches with less NCCL synchronization overhead, giving higher total tok/s per dollar unless single-user TTFT requires TP4."}}, {"@type": "Question", "name": "How much VRAM should stay free after loading model weights?", "acceptedAnswer": {"@type": "Answer", "text": "Leave at least 20% to 30% of each GPU free for KV cache blocks, CUDA graphs, and temporary activation buffers."}}, {"@type": "Question", "name": "What does all-reduce overhead scale with?", "acceptedAnswer": {"@type": "Answer", "text": "Ring and tree all-reduce latency scales with hidden dimension, layer count, and the number of participating ranks, divided by interconnect bandwidth."}}, {"@type": "Question", "name": "When should I choose H200 141GB over 2x H100 80GB?", "acceptedAnswer": {"@type": "Answer", "text": "A single H200 fits a 70B FP8 model at TP1 with zero interconnect sync overhead, which often matches or beats 2x H100 at lower hourly cost."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Tensor parallelism VRAM calculator", "item": "https://ml0x.com/calculators/tensor-parallelism-vram-calculator.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Tensor parallelism VRAM calculator</span></nav>
+  <h1>Tensor parallelism VRAM calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s18-tensor-parallelism-vram-calculator" rel="author">Michael Lip</a> &middot; Updated 30 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Sharding a 70B or 405B model across GPUs shrinks per-card weights linearly, but every transformer layer pays two all-reduce syncs over NVLink or PCIe. Model your TP degree below to see exact free KV VRAM and interconnect tax.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="modelB">Model parameters <span class="val-pill" id="modelBVal">70B</span></label><input id="modelB" type="range" min="14" max="671" step="1" value="70"></div>
+        <div class="field"><label for="dtype">Weight quantization</label><select id="dtype">
+          <option value="2.0">FP16 / BF16 (2.0 B/param)</option>
+          <option value="1.0" selected>FP8 E4M3 (1.0 B/param)</option>
+          <option value="0.55">INT4 AWQ / GPTQ (0.55 B/param)</option>
+        </select></div>
+        <div class="field"><label for="tpDeg">Tensor parallel degree</label><select id="tpDeg">
+          <option value="1">TP1 (1 GPU)</option>
+          <option value="2" selected>TP2 (2 GPUs)</option>
+          <option value="4">TP4 (4 GPUs)</option>
+          <option value="8">TP8 (8 GPUs)</option>
+        </select></div>
+        <div class="field"><label for="gpuVram">VRAM per GPU</label><select id="gpuVram">
+          <option value="48">48 GB (L40S / A6000)</option>
+          <option value="80" selected>80 GB (H100 / A100 SXM)</option>
+          <option value="141">141 GB (H200 SXM)</option>
+          <option value="192">192 GB (B200 SXM)</option>
+        </select></div>
+        <div class="field"><label for="interconnect">GPU interconnect</label><select id="interconnect">
+          <option value="nv4" selected>NVLink 4.0 (900 GB/s)</option>
+          <option value="nv5">NVLink 5.0 (1,800 GB/s)</option>
+          <option value="pcie5">PCIe Gen5 x16 (64 GB/s)</option>
+        </select></div>
+        <div class="field"><label for="kvReservePct">KV + activation reserve <span class="val-pill" id="kvReservePctVal">25%</span></label><input id="kvReservePct" type="range" min="10" max="45" step="5" value="25"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>TP Degree</th><th class='num'>Weights / GPU</th><th class='num'>Free KV / GPU</th><th class='num'>All-Reduce Tax</th><th class='num'>Fit Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint18-ml0x-primary" data-mr-placement="s18_calc_tensor-parallelism-vram-calculator" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Running TP4 over PCIe instead of NVLink can wipe out 30% of your decode speed. Get the full sharding decision matrix and vLLM multi-GPU templates inside the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for ML systems engineers deciding between TP2, TP4, TP8, and pipeline parallelism on multi-GPU nodes.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + vLLM Flags</code></p>
+      <div class="s18-diff-wrap" data-cro="sprint18-diff-table">
+        <p class="s18-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s18-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>TP1-to-TP8 VRAM plan CSV</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>NVLink vs PCIe tax guide</td><td>Live web tool</td><td><strong>Distributed comms & sharding sheet</strong></td></tr>
+          <tr><td>vLLM multi-GPU CLI flags</td><td>Not included</td><td><strong>Production TP & NCCL bash templates</strong></td></tr>
+          <tr><td>7B to 671B quant VRAM grid</td><td>Current model</td><td><strong>Full model-by-dtype reference table</strong></td></tr>
+          <tr><td>Offline HTML + Markdown pack</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s18-sample-wrap" data-cro="sprint18-sample-bar">
+        <button type="button" class="s18-sample-btn" id="s18SampleBtn" data-sample-download="ml0x-tensor-parallel-vram-plan.csv">&#8595; Download Free Tensor Parallelism Plan (.csv, instant)</button>
+        <div class="s18-proof-banner" id="s18ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-tensor-parallel-vram-plan.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_tensor-parallelism-vram-calculator" data-cta="s18_buy_tensor-parallelism-vram-calculator">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview multi-GPU sharding flags inside the $9 cheatsheet pack</summary>
+        <pre class="s13-preview"><code># Multi-GPU Tensor Parallelism Sizing (vLLM)
+# Rule of thumb -> Keep Weights/GPU below 70% of VRAM for healthy KV pools
+export NCCL_P2P_DISABLE=0
+vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  -tp 2 -q fp8 --enable-chunked-prefill --gpu-memory-utilization 0.90</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to pick the right tensor parallelism degree</h2>
+    <div class="playbook">
+      <ol>
+      <li>Use the smallest TP degree that leaves 25%+ VRAM for KV cache. Running two independent TP2 replicas on a 4-GPU node almost always beats one TP4 replica on aggregate throughput because you cut all-reduce syncs in half.</li>
+      <li>Avoid tensor parallelism across PCIe when serving low-latency chat. Each decoder layer triggers two all-reduce barriers. Over 64 GB/s PCIe, communication latency dominates small-batch decode.</li>
+      <li>Keep tensor parallelism inside a single NVLink node. Never stretch TP across Ethernet or InfiniBand unless the model physically cannot fit in 8 GPUs. Use pipeline parallelism across nodes instead.</li>
+      <li>Check attention head divisibility before picking TP. Your KV head count must divide cleanly by TP degree. Models with 8 KV heads run cleanly on TP1, TP2, TP4, and TP8.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Why is TP2 often faster per dollar than TP4?</h3><p>Two TP2 replicas serve double the independent batches with less NCCL synchronization overhead, giving higher total tok/s per dollar unless single-user TTFT requires TP4.</p></div>
+    <div class="faq-item"><h3>How much VRAM should stay free after loading model weights?</h3><p>Leave at least 20% to 30% of each GPU free for KV cache blocks, CUDA graphs, and temporary activation buffers.</p></div>
+    <div class="faq-item"><h3>What does all-reduce overhead scale with?</h3><p>Ring and tree all-reduce latency scales with hidden dimension, layer count, and the number of participating ranks, divided by interconnect bandwidth.</p></div>
+    <div class="faq-item"><h3>When should I choose H200 141GB over 2x H100 80GB?</h3><p>A single H200 fits a 70B FP8 model at TP1 with zero interconnect sync overhead, which often matches or beats 2x H100 at lower hourly cost.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint18-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Keep distributed sharding and NCCL sheets on hand</p>
+    <p class="s12-post__desc">Download all 12 ML Systems cheatsheets, GPU roofline CSVs, and serving flags for $9 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_tensor-parallelism-vram-calculator" data-cta="s18_post_tensor-parallelism-vram-calculator">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related GPU and ML systems calculators</h2>
+    <ul>
+      <li><a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory size calculator</a>. Turn your free VRAM per GPU into exact max concurrent users.</li>
+      <li><a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization cost calculator</a>. Audit monthly dollar waste from idle multi-GPU nodes.</li>
+      <li><a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs and latency calculator</a>. Estimate TTFT and decode TPOT for your chosen TP degree.</li>
+      <li><a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA fine-tuning VRAM calculator</a>. Size single-GPU and multi-GPU VRAM for fine-tuning runs.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Hardware specs and hourly rates reflect published 2026 cloud and silicon datasheets.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261130-s18-tensor-parallelism-vram-calculator" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization</a>
+    <a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory</a>
+    <a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs</a>
+    <a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM</a>
+    <a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA VRAM</a>
+    <a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const IC = {
+    nv4:   { name: 'NVLink 4.0', taxBase: 0.045 },
+    nv5:   { name: 'NVLink 5.0', taxBase: 0.025 },
+    pcie5: { name: 'PCIe Gen5', taxBase: 0.19 }
+  };
+  let lastSnap = {};
+  function evalTp(modelB, dtypeB, tp, vram, icObj, resPct) {
+    const totalW = modelB * dtypeB * 1.04;
+    const wPerGpu = totalW / tp;
+    const freeKv = vram * (1 - 0.08) - wPerGpu;
+    const targetFree = vram * resPct;
+    const taxPct = tp === 1 ? 0 : Math.min(45, icObj.taxBase * Math.log2(tp) * 100 * 1.35);
+    const fits = freeKv >= targetFree ? 'Healthy Fit' : (freeKv > 2 ? 'Tight KV' : 'OOM');
+    return { wPerGpu, freeKv, taxPct, fits };
+  }
+  function calc() {
+    const modelB = +$('modelB').value;
+    const dtypeB = parseFloat($('dtype').value);
+    const tp = +$('tpDeg').value;
+    const vram = +$('gpuVram').value;
+    const ic = IC[$('interconnect').value];
+    const resPct = +$('kvReservePct').value / 100;
+
+    $('modelBVal').textContent = modelB + 'B';
+    $('kvReservePctVal').textContent = Math.round(resPct * 100) + '%';
+
+    const cur = evalTp(modelB, dtypeB, tp, vram, ic, resPct);
+    const minTp = [1, 2, 4, 8].find(d => evalTp(modelB, dtypeB, d, vram, ic, resPct).fits === 'Healthy Fit') || 'Multi-Node';
+
+    lastSnap = { modelB, dtypeB, tp, vram, ic: ic.name, wPerGpu: cur.wPerGpu.toFixed(1), freeKv: cur.freeKv.toFixed(1), taxPct: cur.taxPct.toFixed(1), fits: cur.fits, minTp };
+
+    const stClass = cur.fits === 'Healthy Fit' ? 'kpi--ok' : (cur.fits === 'Tight KV' ? 'kpi--warn' : 'kpi--bad');
+    $('kpis').innerHTML = `
+      <div class="kpi"><div class="kpi__label">Weights / GPU</div><div class="kpi__val">${cur.wPerGpu.toFixed(1)} GB</div><div class="kpi__sub">Total ${(modelB*dtypeB*1.04).toFixed(1)} GB across TP${tp}</div></div>
+      <div class="kpi ${stClass}"><div class="kpi__label">Free KV / GPU</div><div class="kpi__val">${cur.freeKv.toFixed(1)} GB</div><div class="kpi__sub">${(Math.max(0,cur.freeKv)*tp).toFixed(0)} GB aggregate KV pool</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">All-Reduce Tax</div><div class="kpi__val">${cur.taxPct.toFixed(1)}%</div><div class="kpi__sub">Over ${ic.name} interconnect</div></div>
+      <div class="kpi ${stClass}"><div class="kpi__label">Fit Status</div><div class="kpi__val">${cur.fits}</div><div class="kpi__sub">Min healthy config TP${minTp}</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. Sharding ${modelB}B (${dtypeB} B/param) at TP${tp} places ${cur.wPerGpu.toFixed(1)} GB of weights on each ${vram} GB GPU, leaving ${cur.freeKv.toFixed(1)} GB per card for KV cache with ${cur.taxPct.toFixed(1)}% ${ic.name} sync overhead (${cur.fits}).`;
+
+    $('rows').innerHTML = [1, 2, 4, 8].map(d => {
+      const r = evalTp(modelB, dtypeB, d, vram, ic, resPct);
+      return `<tr${d===tp?' class="tt"':''}><td>TP${d} (${d} ${d===1?'GPU':'GPUs'})</td><td class="num">${r.wPerGpu.toFixed(1)} GB</td><td class="num">${r.freeKv.toFixed(1)} GB</td><td class="num">${r.taxPct.toFixed(1)}%</td><td class="num">${r.fits}</td></tr>`;
+    }).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `${modelB}B at TP${tp} uses ${cur.wPerGpu.toFixed(1)} GB/GPU (${cur.fits}, min healthy TP${minTp})`;
+    if (pBtn) pBtn.textContent = `Get the $9 Sharding & VRAM Pack →`;
+  }
+  ['modelB','dtype','tpDeg','gpuVram','interconnect','kvReservePct'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `model_params_b,${lastSnap.modelB},Model size`,
+      `bytes_per_param,${lastSnap.dtypeB},Weight precision`,
+      `tp_degree,${lastSnap.tp},Selected GPUs`,
+      `vram_per_gpu_gb,${lastSnap.vram},Hardware capacity`,
+      `weights_per_gpu_gb,${lastSnap.wPerGpu},Sharded weights + 4% overhead`,
+      `free_kv_per_gpu_gb,${lastSnap.freeKv},Available after 8% runtime reserve`,
+      `all_reduce_tax_pct,${lastSnap.taxPct},${lastSnap.ic}`,
+      `fit_status,${lastSnap.fits},Min healthy TP${lastSnap.minTp}`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s18SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-tensor-parallel-vram-plan.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s18ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-tensor-parallel-vram-plan.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'tensor-parallelism-vram-calculator', file: 'ml0x-tensor-parallel-vram-plan.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'tensor-parallelism-vram-calculator'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

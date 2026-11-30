@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speculative decoding speedup calculator | ml0x</title>
+<meta name="description" content="Model exact speculative decoding speedup, accepted tokens per verify step, and optimal draft depth gamma across target and draft LLM pairs.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Speculative decoding speedup calculator">
+<meta property="og:description" content="Model exact speculative decoding speedup, accepted tokens per verify step, and optimal draft depth gamma across target and draft LLM pairs.">
+<meta property="og:url" content="https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Speculative decoding speedup calculator">
+<meta name="twitter:description" content="Model exact speculative decoding speedup, accepted tokens per verify step, and optimal draft depth gamma across target and draft LLM pairs.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s18-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s18-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s18-sample-btn:hover{background:#F5F5F3}
+.s18-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s18-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s18-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s18-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s18-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s18-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s18-sample-btn{width:100%}.llm-calc table.s18-diff-table{font-size:11.5px}.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Speculative decoding speedup calculator", "url": "https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html", "description": "Model exact speculative decoding speedup, accepted tokens per verify step, and optimal draft depth gamma across target and draft LLM pairs.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does speculative decoding change output quality?", "acceptedAnswer": {"@type": "Answer", "text": "No. Exact rejection sampling guarantees the output token distribution matches the target model mathematically, even at non-zero temperature."}}, {"@type": "Question", "name": "Why is there an optimal draft length gamma?", "acceptedAnswer": {"@type": "Answer", "text": "Each extra draft token has a lower chance of being accepted (alpha^k) while still paying the full draft latency cost c, so speedup peaks and then falls."}}, {"@type": "Question", "name": "What acceptance rate alpha do teams see in production?", "acceptedAnswer": {"@type": "Answer", "text": "Code generation and structured JSON often hit 75% to 88% acceptance. Open-ended creative prose usually sits closer to 55% to 68%."}}, {"@type": "Question", "name": "Can speculative decoding save GPU cost as well as latency?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for low-to-medium batch latency-bound workloads. Cutting per-token wall time by 2x lets one GPU replica serve nearly twice the requests under the same SLA."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Speculative decoding speedup calculator", "item": "https://ml0x.com/calculators/speculative-decoding-speedup-calculator.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Speculative decoding speedup calculator</span></nav>
+  <h1>Speculative decoding speedup calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s18-speculative-decoding-speedup-calculator" rel="author">Michael Lip</a> &middot; Updated 30 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Speculative decoding trades idle GPU tensor cores during memory-bound decode for 1.6x to 2.8x faster token output with mathematically identical distributions. Tune acceptance rate and draft depth below to find your exact speedup and optimal gamma.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="alphaPct">Token acceptance rate alpha <span class="val-pill" id="alphaPctVal">74%</span></label><input id="alphaPct" type="range" min="40" max="92" step="1" value="74"></div>
+        <div class="field"><label for="gamma">Draft tokens per step (gamma) <span class="val-pill" id="gammaVal">5 tokens</span></label><input id="gamma" type="range" min="1" max="12" step="1" value="5"></div>
+        <div class="field"><label for="costRatio">Draft-to-target latency ratio (c) <span class="val-pill" id="costRatioVal">0.08x</span></label><input id="costRatio" type="range" min="0.03" max="0.30" step="0.01" value="0.08"></div>
+        <div class="field"><label for="baseTps">Baseline target decode speed <span class="val-pill" id="baseTpsVal">45 tok/s</span></label><input id="baseTps" type="range" min="15" max="120" step="5" value="45"></div>
+        <div class="field"><label for="gpuHrRate">Serving node hourly rate <span class="val-pill" id="gpuHrRateVal">$6.80/hr</span></label><input id="gpuHrRate" type="range" min="1.5" max="32" step="0.5" value="6.8"></div>
+        <div class="field"><label for="reqDayM">Daily output volume <span class="val-pill" id="reqDayMVal">40M tok</span></label><input id="reqDayM" type="range" min="5" max="200" step="5" value="40"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Draft Strategy</th><th class='num'>Gamma</th><th class='num'>Tokens / Step</th><th class='num'>Net Speedup</th><th class='num'>Boosted tok/s</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint18-ml0x-primary" data-mr-placement="s18_calc_speculative-decoding-speedup-calculator" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Picking the wrong draft depth wastes GPU cycles verifying rejected tokens. Get the exact speculative decoding, Medusa, and vLLM serving flags inside the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for inference engineers pairing 70B+ target models with 1B to 8B draft models or EAGLE heads in vLLM and SGLang.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + vLLM Flags</code></p>
+      <div class="s18-diff-wrap" data-cro="sprint18-diff-table">
+        <p class="s18-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s18-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Gamma sweep CSV export</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>Leviathan speedup equation</td><td>Live web tool</td><td><strong>Print-ready decoding & sampling sheet</strong></td></tr>
+          <tr><td>vLLM speculative CLI flags</td><td>Not included</td><td><strong>Production draft & ngram flags</strong></td></tr>
+          <tr><td>GPU roofline & batch matrix</td><td>Not included</td><td><strong>Full 2026 H100/H200/B200 CSV</strong></td></tr>
+          <tr><td>Offline HTML + Markdown pack</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s18-sample-wrap" data-cro="sprint18-sample-bar">
+        <button type="button" class="s18-sample-btn" id="s18SampleBtn" data-sample-download="ml0x-speculative-decoding-sweep.csv">&#8595; Download Free Speculative Gamma Sweep (.csv, instant)</button>
+        <div class="s18-proof-banner" id="s18ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-speculative-decoding-sweep.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_speculative-decoding-speedup-calculator" data-cta="s18_buy_speculative-decoding-speedup-calculator">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview speculative decoding equations & vLLM flags in the $9 pack</summary>
+        <pre class="s13-preview"><code># Leviathan et al. expected tokens & wall-clock speedup
+# E[tau] = (1 - alpha^(gamma + 1)) / (1 - alpha)
+# Speedup = E[tau] / (gamma * c + 1)
+vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  -tp 2 --speculative-model meta-llama/Llama-3.2-1B-Instruct --num-speculative-tokens 5</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to maximize speculative decoding speedup</h2>
+    <div class="playbook">
+      <ol>
+      <li>Match draft and target tokenizers from the same model family. Pairing Llama 3.3 70B with Llama 3.2 1B or Qwen 2.5 72B with Qwen 2.5 1.5B keeps acceptance rates between 72% and 84% on code and JSON.</li>
+      <li>Keep draft-to-target latency ratio c below 0.10. If your draft model takes 25% as long as the target model, drafting 5 tokens adds 1.25 target steps of latency and erases the gain.</li>
+      <li>Use n-gram or prompt-lookup drafting for RAG and code edits. When the model copies large spans from the prompt, zero-parameter prompt lookup achieves 80%+ acceptance with almost zero draft latency.</li>
+      <li>Turn off speculative decoding when batch sizes cross the ridge point. Speculative verification uses extra compute FLOPs. Once your node is compute-bound at high batch concurrency, standard decoding wins on throughput.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Does speculative decoding change output quality?</h3><p>No. Exact rejection sampling guarantees the output token distribution matches the target model mathematically, even at non-zero temperature.</p></div>
+    <div class="faq-item"><h3>Why is there an optimal draft length gamma?</h3><p>Each extra draft token has a lower chance of being accepted (alpha^k) while still paying the full draft latency cost c, so speedup peaks and then falls.</p></div>
+    <div class="faq-item"><h3>What acceptance rate alpha do teams see in production?</h3><p>Code generation and structured JSON often hit 75% to 88% acceptance. Open-ended creative prose usually sits closer to 55% to 68%.</p></div>
+    <div class="faq-item"><h3>Can speculative decoding save GPU cost as well as latency?</h3><p>Yes, for low-to-medium batch latency-bound workloads. Cutting per-token wall time by 2x lets one GPU replica serve nearly twice the requests under the same SLA.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint18-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Keep speculative decoding and serving flags ready offline</p>
+    <p class="s12-post__desc">Grab all 12 ML Systems cheatsheets, roofline tables, and vLLM serving flags for a one-time $9 payment.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_speculative-decoding-speedup-calculator" data-cta="s18_post_speculative-decoding-speedup-calculator">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related GPU and ML systems calculators</h2>
+    <ul>
+      <li><a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs and latency calculator</a>. Check if your decode batch sits below the compute ridge point.</li>
+      <li><a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory size calculator</a>. Verify VRAM headroom for both target and draft KV caches.</li>
+      <li><a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling GPU calculator</a>. Turn faster per-replica tok/s into fewer warm GPUs.</li>
+      <li><a href="/calculators/temperature-top-p-calculator/">Temperature and top-p calculator</a>. Inspect how sampler cutoffs affect token probabilities.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Hardware specs and hourly rates reflect published 2026 cloud and silicon datasheets.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261130-s18-speculative-decoding-speedup-calculator" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization</a>
+    <a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory</a>
+    <a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs</a>
+    <a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM</a>
+    <a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA VRAM</a>
+    <a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastSnap = {};
+  function evalGamma(alpha, g, c) {
+    const etau = (1 - Math.pow(alpha, g + 1)) / (1 - alpha);
+    const stepT = g * c + 1;
+    return { etau, speedup: etau / stepT };
+  }
+  function calc() {
+    const alpha = +$('alphaPct').value / 100;
+    const gamma = +$('gamma').value;
+    const c = parseFloat($('costRatio').value);
+    const baseTps = +$('baseTps').value;
+    const hrRate = parseFloat($('gpuHrRate').value);
+    const dayM = +$('reqDayM').value;
+
+    $('alphaPctVal').textContent = Math.round(alpha * 100) + '%';
+    $('gammaVal').textContent = gamma + (gamma === 1 ? ' token' : ' tokens');
+    $('costRatioVal').textContent = c.toFixed(2) + 'x';
+    $('baseTpsVal').textContent = baseTps + ' tok/s';
+    $('gpuHrRateVal').textContent = '$' + hrRate.toFixed(2) + '/hr';
+    $('reqDayMVal').textContent = dayM + 'M tok';
+
+    const cur = evalGamma(alpha, gamma, c);
+    let bestG = 1, bestS = 1.0, bestE = 1.0;
+    for (let g = 1; g <= 12; g++) {
+      const r = evalGamma(alpha, g, c);
+      if (r.speedup > bestS) { bestS = r.speedup; bestG = g; bestE = r.etau; }
+    }
+
+    const boostedTps = baseTps * cur.speedup;
+    const baseGpuHrsMo = (dayM * 1e6 * 30) / (baseTps * 3600);
+    const specGpuHrsMo = (dayM * 1e6 * 30) / (boostedTps * 3600);
+    const savedMo = Math.max(0, (baseGpuHrsMo - specGpuHrsMo) * hrRate);
+
+    lastSnap = { alphaPct: Math.round(alpha*100), gamma, c: c.toFixed(2), etau: cur.etau.toFixed(2), speedup: cur.speedup.toFixed(2), boostedTps: Math.round(boostedTps), bestG, bestS: bestS.toFixed(2), savedMo: Math.round(savedMo) };
+
+    const kClass = cur.speedup >= 1.25 ? 'kpi--ok' : (cur.speedup >= 1.0 ? 'kpi--warn' : 'kpi--bad');
+    $('kpis').innerHTML = `
+      <div class="kpi ${kClass}"><div class="kpi__label">Net Speedup</div><div class="kpi__val">${cur.speedup.toFixed(2)}x</div><div class="kpi__sub">Optimal gamma ${bestG} hits ${bestS.toFixed(2)}x</div></div>
+      <div class="kpi"><div class="kpi__label">Tokens / Verify Step</div><div class="kpi__val">${cur.etau.toFixed(2)} tok</div><div class="kpi__sub">At ${Math.round(alpha*100)}% acceptance rate</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Boosted Throughput</div><div class="kpi__val">${Math.round(boostedTps)} tok/s</div><div class="kpi__sub">Up from ${baseTps} tok/s baseline</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Est. GPU Cost Saved</div><div class="kpi__val">$${Math.round(savedMo).toLocaleString()}/mo</div><div class="kpi__sub">At ${dayM}M daily output tokens</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. At ${Math.round(alpha*100)}% acceptance and ${c.toFixed(2)}x draft cost, gamma ${gamma} produces ${cur.etau.toFixed(2)} tokens per step for a ${cur.speedup.toFixed(2)}x wall-clock speedup (${Math.round(boostedTps)} tok/s). Optimal draft depth is gamma ${bestG} (${bestS.toFixed(2)}x).`;
+
+    const g3 = evalGamma(alpha, 3, c);
+    const rows = [
+      { name: 'Standard autoregressive decode', g: 0, e: 1.0, s: 1.0, tps: baseTps, hi: false },
+      { name: 'Conservative draft depth', g: 3, e: g3.etau, s: g3.speedup, tps: baseTps * g3.speedup, hi: false },
+      { name: 'Your selected gamma (' + gamma + ')', g: gamma, e: cur.etau, s: cur.speedup, tps: boostedTps, hi: true },
+      { name: 'Optimal draft depth (gamma ' + bestG + ')', g: bestG, e: bestE, s: bestS, tps: baseTps * bestS, hi: false }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">${r.g}</td><td class="num">${r.e.toFixed(2)}</td><td class="num">${r.s.toFixed(2)}x</td><td class="num">${Math.round(r.tps)} tok/s</td></tr>`).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `Gamma ${bestG} hits ${bestS.toFixed(2)}x speedup (${Math.round(baseTps*bestS)} tok/s) saving ~$${Math.round(savedMo).toLocaleString()}/mo`;
+    if (pBtn) pBtn.textContent = `Get the $9 Speculative & Serving Pack →`;
+  }
+  ['alphaPct','gamma','costRatio','baseTps','gpuHrRate','reqDayM'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `acceptance_rate_pct,${lastSnap.alphaPct},Token acceptance alpha`,
+      `selected_gamma,${lastSnap.gamma},Draft tokens per step`,
+      `draft_cost_ratio,${lastSnap.c},Draft vs target latency`,
+      `expected_tokens_per_step,${lastSnap.etau},Leviathan E[tau]`,
+      `net_speedup_x,${lastSnap.speedup},Wall-clock multiplier`,
+      `boosted_tok_per_sec,${lastSnap.boostedTps},Effective decode speed`,
+      `optimal_gamma,${lastSnap.bestG},Peak speedup ${lastSnap.bestS}x`,
+      `monthly_gpu_savings_usd,${lastSnap.savedMo},At selected daily volume`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s18SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-speculative-decoding-sweep.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s18ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-speculative-decoding-sweep.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'speculative-decoding-speedup-calculator', file: 'ml0x-speculative-decoding-sweep.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'speculative-decoding-speedup-calculator'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KV cache memory size calculator for LLMs | ml0x</title>
+<meta name="description" content="Compute exact GQA and MHA KV cache gigabytes per request and max concurrent batch size across FP16, FP8, and INT4 quantization on H100 and H200 GPUs.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/kv-cache-memory-size-calculator.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/kv-cache-memory-size-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/kv-cache-memory-size-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KV cache memory size calculator">
+<meta property="og:description" content="Compute exact GQA and MHA KV cache gigabytes per request and max concurrent batch size across FP16, FP8, and INT4 quantization on H100 and H200 GPUs.">
+<meta property="og:url" content="https://ml0x.com/calculators/kv-cache-memory-size-calculator.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="KV cache memory size calculator">
+<meta name="twitter:description" content="Compute exact GQA and MHA KV cache gigabytes per request and max concurrent batch size across FP16, FP8, and INT4 quantization on H100 and H200 GPUs.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s18-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s18-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s18-sample-btn:hover{background:#F5F5F3}
+.s18-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s18-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s18-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s18-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s18-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s18-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s18-sample-btn{width:100%}.llm-calc table.s18-diff-table{font-size:11.5px}.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "KV cache memory size calculator", "url": "https://ml0x.com/calculators/kv-cache-memory-size-calculator.html", "description": "Compute exact GQA and MHA KV cache gigabytes per request and max concurrent batch size across FP16, FP8, and INT4 quantization on H100 and H200 GPUs.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you calculate KV cache size for a GQA model?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply 2 (keys and values) by layer count, KV head count, head dimension, sequence length, and bytes per element. Llama 3.3 70B uses 320 KB per token in FP16."}}, {"@type": "Question", "name": "Why does DeepSeek V3 use so much less KV cache?", "acceptedAnswer": {"@type": "Answer", "text": "DeepSeek V3 uses Multi-Head Latent Attention (MLA), compressing keys and values into a single 576-dimension latent vector per layer instead of full KV heads."}}, {"@type": "Question", "name": "Does FP8 KV cache hurt long-context accuracy?", "acceptedAnswer": {"@type": "Answer", "text": "On 70B-class models, FP8 E4M3 KV quantization typically changes benchmark scores by less than 0.3 points while doubling maximum batch size."}}, {"@type": "Question", "name": "What happens when active requests exceed KV VRAM headroom?", "acceptedAnswer": {"@type": "Answer", "text": "PagedAttention engines like vLLM preempt lower-priority sequences, swapping blocks to CPU RAM or recomputing them, which spikes tail latency."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "KV cache memory size calculator", "item": "https://ml0x.com/calculators/kv-cache-memory-size-calculator.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>KV cache memory size calculator</span></nav>
+  <h1>KV cache memory size calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s18-kv-cache-memory-size-calculator" rel="author">Michael Lip</a> &middot; Updated 30 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Long-context serving fails on KV cache memory long before you run out of FLOPs. Pick a model architecture and KV dtype below to see exact gigabytes per request and how many concurrent users fit before OOM.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="modelPreset">Model architecture</label><select id="modelPreset">
+          <option value="llama70" selected>Llama 3.3 70B (80L, 8 KV heads, GQA)</option>
+          <option value="llama8">Llama 3.1 8B (32L, 8 KV heads, GQA)</option>
+          <option value="qwen72">Qwen 2.5 72B (80L, 8 KV heads, GQA)</option>
+          <option value="mistral123">Mistral Large 123B (88L, 8 KV heads, GQA)</option>
+          <option value="deepseek671">DeepSeek V3 671B (61L, MLA 576 latent)</option>
+        </select></div>
+        <div class="field"><label for="kvDtype">KV cache precision</label><select id="kvDtype">
+          <option value="2" selected>FP16 / BF16 (2 bytes)</option>
+          <option value="1">FP8 E4M3 (1 byte)</option>
+          <option value="0.5">INT4 KV Quant (0.5 bytes)</option>
+        </select></div>
+        <div class="field"><label for="seqLenK">Context length per request <span class="val-pill" id="seqLenKVal">16K tok</span></label><input id="seqLenK" type="range" min="2" max="128" step="2" value="16"></div>
+        <div class="field"><label for="batchSize">Concurrent active requests <span class="val-pill" id="batchSizeVal">24 reqs</span></label><input id="batchSize" type="range" min="1" max="128" step="1" value="24"></div>
+        <div class="field"><label for="vramPoolGb">Total GPU VRAM pool <span class="val-pill" id="vramPoolGbVal">160 GB</span></label><input id="vramPoolGb" type="range" min="24" max="1128" step="8" value="160"></div>
+        <div class="field"><label for="weightGb">Loaded model weights <span class="val-pill" id="weightGbVal">72 GB</span></label><input id="weightGb" type="range" min="8" max="640" step="4" value="72"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>KV Cache Policy</th><th class='num'>GB / Request</th><th class='num'>Batch KV Total</th><th class='num'>Max Concurrency</th><th class='num'>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint18-ml0x-primary" data-mr-placement="s18_calc_kv-cache-memory-size-calculator" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Switching KV cache from FP16 to FP8 doubles concurrent requests on the exact same GPUs with under 0.3% accuracy drift. Get the GQA formulas and vLLM flags in the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for inference engineers tuning vLLM, SGLang, and TensorRT-LLM memory pools for long-context production traffic.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + vLLM Flags</code></p>
+      <div class="s18-diff-wrap" data-cro="sprint18-diff-table">
+        <p class="s18-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s18-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>KV cache sizing CSV export</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>GQA & MLA exact equations</td><td>Live web tool</td><td><strong>Print-ready KV & attention sheet</strong></td></tr>
+          <tr><td>vLLM FP8 KV launch flags</td><td>Not included</td><td><strong>Production bash flags included</strong></td></tr>
+          <tr><td>Quantization VRAM ladder</td><td>Not included</td><td><strong>7B to 671B FP16/FP8/INT4 table</strong></td></tr>
+          <tr><td>Offline HTML + Markdown pack</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s18-sample-wrap" data-cro="sprint18-sample-bar">
+        <button type="button" class="s18-sample-btn" id="s18SampleBtn" data-sample-download="ml0x-kv-cache-sizing-matrix.csv">&#8595; Download Free KV Cache Sizing Sheet (.csv, instant)</button>
+        <div class="s18-proof-banner" id="s18ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-kv-cache-sizing-matrix.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_kv-cache-memory-size-calculator" data-cta="s18_buy_kv-cache-memory-size-calculator">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact KV cache equations & vLLM flags in the $9 pack</summary>
+        <pre class="s13-preview"><code># KV cache bytes per token (GQA)
+# bytes = 2 * num_layers * num_kv_heads * head_dim * dtype_bytes
+# Llama 3.3 70B FP8 = 2 * 80 * 8 * 128 * 1 = 163,840 bytes/tok (160 KB/tok)
+vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  -tp 2 -q fp8 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to stop KV cache OOM crashes in production</h2>
+    <div class="playbook">
+      <ol>
+      <li>Enable FP8 KV cache before adding another GPU. Moving KV tensors from BF16 to FP8 E4M3 cuts memory footprint by 50% on H100, H200, and Ada GPUs while keeping perplexity nearly unchanged.</li>
+      <li>Turn on automatic prefix caching for shared system prompts. If 40 concurrent agents share a 6K system prompt and tool schema, prefix caching stores that prefix once instead of 40 times.</li>
+      <li>Reserve 8% to 10% of VRAM for CUDA graphs and activations. Setting gpu-memory-utilization to 0.98 causes sudden OOM spikes during large prefill chunks. Stick to 0.90 or 0.92 in production.</li>
+      <li>Cap max-model-len to your real P99 prompt length. Leaving max-model-len at 128K when 99% of requests finish under 16K wastes slot allocation and throttles scheduler throughput.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>How do you calculate KV cache size for a GQA model?</h3><p>Multiply 2 (keys and values) by layer count, KV head count, head dimension, sequence length, and bytes per element. Llama 3.3 70B uses 320 KB per token in FP16.</p></div>
+    <div class="faq-item"><h3>Why does DeepSeek V3 use so much less KV cache?</h3><p>DeepSeek V3 uses Multi-Head Latent Attention (MLA), compressing keys and values into a single 576-dimension latent vector per layer instead of full KV heads.</p></div>
+    <div class="faq-item"><h3>Does FP8 KV cache hurt long-context accuracy?</h3><p>On 70B-class models, FP8 E4M3 KV quantization typically changes benchmark scores by less than 0.3 points while doubling maximum batch size.</p></div>
+    <div class="faq-item"><h3>What happens when active requests exceed KV VRAM headroom?</h3><p>PagedAttention engines like vLLM preempt lower-priority sequences, swapping blocks to CPU RAM or recomputing them, which spikes tail latency.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint18-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Put the GQA, MLA, and vLLM sizing sheet in your repo</p>
+    <p class="s12-post__desc">Download all 12 ML Systems cheatsheets, GPU roofline CSVs, and serving flags for $9 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_kv-cache-memory-size-calculator" data-cta="s18_post_kv-cache-memory-size-calculator">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related GPU and ML systems calculators</h2>
+    <ul>
+      <li><a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM calculator</a>. Split model weights and KV cache cleanly across 2, 4, or 8 GPUs.</li>
+      <li><a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs and latency calculator</a>. Estimate prefill TTFT and decode latency across batch sizes.</li>
+      <li><a href="/calculators/speculative-decoding-speedup-calculator.html">Speculative decoding speedup calculator</a>. Model draft acceptance rates and net wall-clock speedup.</li>
+      <li><a href="/calculators/vllm-vs-sglang-throughput-calculator.html">vLLM vs SGLang throughput calculator</a>. Compare serving engine tok/s and prefix cache gains.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Hardware specs and hourly rates reflect published 2026 cloud and silicon datasheets.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261130-s18-kv-cache-memory-size-calculator" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization</a>
+    <a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory</a>
+    <a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs</a>
+    <a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM</a>
+    <a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA VRAM</a>
+    <a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const MODELS = {
+    llama70:     { name: 'Llama 3.3 70B', layers: 80, kvHeads: 8, headDim: 128, mla: false },
+    llama8:      { name: 'Llama 3.1 8B', layers: 32, kvHeads: 8, headDim: 128, mla: false },
+    qwen72:      { name: 'Qwen 2.5 72B', layers: 80, kvHeads: 8, headDim: 128, mla: false },
+    mistral123:  { name: 'Mistral Large 123B', layers: 88, kvHeads: 8, headDim: 128, mla: false },
+    deepseek671: { name: 'DeepSeek V3 671B MLA', layers: 61, kvHeads: 1, headDim: 576, mla: true }
+  };
+  let lastSnap = {};
+  function kvBytesPerTok(m, bytes) {
+    return m.mla ? (m.layers * m.headDim * bytes) : (2 * m.layers * m.kvHeads * m.headDim * bytes);
+  }
+  function calc() {
+    const m = MODELS[$('modelPreset').value];
+    const dtypeB = parseFloat($('kvDtype').value);
+    const seqK = +$('seqLenK').value;
+    const batch = +$('batchSize').value;
+    const pool = +$('vramPoolGb').value;
+    const wGb = +$('weightGb').value;
+
+    $('seqLenKVal').textContent = seqK + 'K tok';
+    $('batchSizeVal').textContent = batch + ' reqs';
+    $('vramPoolGbVal').textContent = pool + ' GB';
+    $('weightGbVal').textContent = wGb + ' GB';
+
+    const usablePool = pool * 0.90;
+    const availKvGb = Math.max(0, usablePool - wGb);
+    const bPerTok = kvBytesPerTok(m, dtypeB);
+    const perReqGb = (bPerTok * seqK * 1024) / (1024 ** 3);
+    const totalKvGb = perReqGb * batch;
+    const maxBatch = perReqGb > 0 ? Math.floor(availKvGb / perReqGb) : 0;
+    const headroom = availKvGb - totalKvGb;
+
+    lastSnap = { model: m.name, dtypeB, seqK, batch, pool, wGb, perReqGb: perReqGb.toFixed(2), totalKvGb: totalKvGb.toFixed(1), maxBatch, headroom: headroom.toFixed(1) };
+
+    const statusClass = headroom >= 0 ? 'kpi--ok' : 'kpi--bad';
+    $('kpis').innerHTML = `
+      <div class="kpi"><div class="kpi__label">KV Cache / Request</div><div class="kpi__val">${perReqGb.toFixed(2)} GB</div><div class="kpi__sub">${Math.round(bPerTok/1024)} KB per token at ${seqK}K ctx</div></div>
+      <div class="kpi ${statusClass}"><div class="kpi__label">Total Batch KV</div><div class="kpi__val">${totalKvGb.toFixed(1)} GB</div><div class="kpi__sub">Across ${batch} concurrent requests</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Max Safe Concurrency</div><div class="kpi__val">${maxBatch} reqs</div><div class="kpi__sub">Inside ${availKvGb.toFixed(1)} GB free KV pool</div></div>
+      <div class="kpi ${statusClass}"><div class="kpi__label">KV VRAM Headroom</div><div class="kpi__val">${headroom >= 0 ? '+' : ''}${headroom.toFixed(1)} GB</div><div class="kpi__sub">After 10% activation reserve</div></div>
+    `;
+
+    const verdictTxt = headroom >= 0
+      ? `Verdict. ${m.name} fits ${batch} concurrent ${seqK}K requests with ${headroom.toFixed(1)} GB of KV headroom left on your ${pool} GB pool (ceiling ${maxBatch} requests).`
+      : `Verdict. ${batch} concurrent ${seqK}K requests exceed available KV memory by ${Math.abs(headroom).toFixed(1)} GB. Switch to FP8 KV cache or cap concurrency at ${maxBatch} requests.`;
+    $('verdict').innerHTML = verdictTxt;
+
+    const policies = [
+      { name: 'FP16 / BF16 KV cache (2B)', mult: 2.0, shared: 1.0, hi: dtypeB === 2 },
+      { name: 'FP8 E4M3 KV cache (1B)', mult: 1.0, shared: 1.0, hi: dtypeB === 1 },
+      { name: 'INT4 KV quantization (0.5B)', mult: 0.5, shared: 1.0, hi: dtypeB === 0.5 },
+      { name: 'FP8 KV + 50% prefix cache hit', mult: 1.0, shared: 0.5, hi: false }
+    ];
+    $('rows').innerHTML = policies.map(p => {
+      const pr = (kvBytesPerTok(m, p.mult) * seqK * 1024 * p.shared) / (1024 ** 3);
+      const tot = pr * batch;
+      const mb = pr > 0 ? Math.floor(availKvGb / pr) : 0;
+      const ok = tot <= availKvGb ? 'Fits' : 'OOM';
+      return `<tr${p.hi?' class="tt"':''}><td>${p.name}</td><td class="num">${pr.toFixed(2)} GB</td><td class="num">${tot.toFixed(1)} GB</td><td class="num">${mb} reqs</td><td class="num">${ok}</td></tr>`;
+    }).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `${m.name} uses ${perReqGb.toFixed(2)} GB/req at ${seqK}K context (max ${maxBatch} concurrent)`;
+    if (pBtn) pBtn.textContent = `Get the $9 KV Cache & vLLM Pack →`;
+  }
+  ['modelPreset','kvDtype','seqLenK','batchSize','vramPoolGb','weightGb'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `model,${lastSnap.model},Selected LLM`,
+      `kv_dtype_bytes,${lastSnap.dtypeB},Bytes per KV element`,
+      `context_length_k,${lastSnap.seqK},Tokens per request (thousands)`,
+      `concurrent_batch,${lastSnap.batch},Active requests`,
+      `kv_per_request_gb,${lastSnap.perReqGb},Gigabytes per sequence`,
+      `total_batch_kv_gb,${lastSnap.totalKvGb},Total KV cache footprint`,
+      `max_safe_concurrency,${lastSnap.maxBatch},Before OOM at 90% pool`,
+      `vram_headroom_gb,${lastSnap.headroom},Positive fits negative OOMs`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s18SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-kv-cache-sizing-matrix.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s18ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-kv-cache-sizing-matrix.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'kv-cache-memory-size-calculator', file: 'ml0x-kv-cache-sizing-matrix.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'kv-cache-memory-size-calculator'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

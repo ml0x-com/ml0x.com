@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inference autoscaling GPU calculator | ml0x</title>
+<meta name="description" content="Size minimum warm GPU replicas, burst autoscale ceilings, and monthly cloud spend from peak-to-trough traffic ratios and cold-start times.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inference autoscaling GPU calculator">
+<meta property="og:description" content="Size minimum warm GPU replicas, burst autoscale ceilings, and monthly cloud spend from peak-to-trough traffic ratios and cold-start times.">
+<meta property="og:url" content="https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Inference autoscaling GPU calculator">
+<meta name="twitter:description" content="Size minimum warm GPU replicas, burst autoscale ceilings, and monthly cloud spend from peak-to-trough traffic ratios and cold-start times.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s18-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s18-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s18-sample-btn:hover{background:#F5F5F3}
+.s18-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s18-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s18-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s18-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s18-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s18-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s18-sample-btn{width:100%}.llm-calc table.s18-diff-table{font-size:11.5px}.llm-calc table.s18-diff-table th,.llm-calc table.s18-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Inference autoscaling GPU calculator", "url": "https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html", "description": "Size minimum warm GPU replicas, burst autoscale ceilings, and monthly cloud spend from peak-to-trough traffic ratios and cold-start times.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What metric works best for Kubernetes GPU autoscaling?", "acceptedAnswer": {"@type": "Answer", "text": "Export vLLM or TGI Prometheus metrics and scale on num_requests_waiting and gpu_cache_usage_perc rather than CPU or raw GPU utilization."}}, {"@type": "Question", "name": "How much does cold-start time affect minimum warm replicas?", "acceptedAnswer": {"@type": "Answer", "text": "If cold starts take more than 60 seconds, you need at least 20% to 30% extra warm buffer so sudden bursts don't time out while new replicas load weights."}}, {"@type": "Question", "name": "When is static provisioning cheaper than serverless GPU autoscaling?", "acceptedAnswer": {"@type": "Answer", "text": "Once your average-to-peak traffic ratio exceeds 65%, reserved static replicas usually cost less than per-second serverless markups."}}, {"@type": "Question", "name": "Can I mix reserved warm replicas with spot burst replicas?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run your warm floor on reserved or on-demand GPUs for SLA stability, and attach a spot or serverless burst pool for the top 40% of peak spikes."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Inference autoscaling GPU calculator", "item": "https://ml0x.com/calculators/inference-autoscaling-gpu-calculator.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Inference autoscaling GPU calculator</span></nav>
+  <h1>Inference autoscaling GPU calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s18-inference-autoscaling-gpu-calculator" rel="author">Michael Lip</a> &middot; Updated 30 November 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Provisioning static GPUs for peak traffic burns cash for 18 hours a day, while aggressive scale-to-zero triggers 90-second weight-loading timeouts. Model your traffic curve and cold-start window below to find the cheapest safe replica floor.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="peakRps">Peak requests / second <span class="val-pill" id="peakRpsVal">60 RPS</span></label><input id="peakRps" type="range" min="5" max="300" step="5" value="60"></div>
+        <div class="field"><label for="avgRatio">Avg-to-peak traffic ratio <span class="val-pill" id="avgRatioVal">35%</span></label><input id="avgRatio" type="range" min="15" max="85" step="5" value="35"></div>
+        <div class="field"><label for="rpsPerReplica">Sustained RPS / replica <span class="val-pill" id="rpsPerReplicaVal">12 RPS</span></label><input id="rpsPerReplica" type="range" min="2" max="40" step="1" value="12"></div>
+        <div class="field"><label for="coldStartSec">Cold-start weight load <span class="val-pill" id="coldStartSecVal">75 sec</span></label><input id="coldStartSec" type="range" min="15" max="240" step="15" value="75"></div>
+        <div class="field"><label for="replicaHr">Hourly rate / GPU replica <span class="val-pill" id="replicaHrVal">$3.40/hr</span></label><input id="replicaHr" type="range" min="1.2" max="16" step="0.4" value="3.4"></div>
+        <div class="field"><label for="headroomPct">Burst safety headroom <span class="val-pill" id="headroomPctVal">20%</span></label><input id="headroomPct" type="range" min="10" max="50" step="5" value="20"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Autoscaling Policy</th><th class='num'>Warm Floor</th><th class='num'>Peak Cap</th><th class='num'>Monthly Cost</th><th class='num'>Annual Savings</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint18-ml0x-primary" data-mr-placement="s18_calc_inference-autoscaling-gpu-calculator" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">One badly tuned HPA threshold can leave 12 H100 replicas spinning overnight or drop live requests during morning spikes. Get the GPU sizing and serving templates inside the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for platform and MLOps engineers running vLLM, Ray Serve, Modal, RunPod, or Kubernetes GPU autoscalers.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + vLLM Flags</code></p>
+      <div class="s18-diff-wrap" data-cro="sprint18-diff-table">
+        <p class="s18-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s18-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Autoscale replica plan CSV</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>Warm floor vs burst sizing</td><td>Live web tool</td><td><strong>Serving capacity & SLA cheatsheet</strong></td></tr>
+          <tr><td>vLLM & SGLang serving flags</td><td>Not included</td><td><strong>Fast-boot & prefix-cache flags</strong></td></tr>
+          <tr><td>Cloud GPU price/BW matrix</td><td>Manual hourly input</td><td><strong>Full 2026 H100/H200/B200 CSV</strong></td></tr>
+          <tr><td>Offline HTML + Markdown pack</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s18-sample-wrap" data-cro="sprint18-sample-bar">
+        <button type="button" class="s18-sample-btn" id="s18SampleBtn" data-sample-download="ml0x-inference-autoscale-plan.csv">&#8595; Download Free GPU Autoscale Plan (.csv, instant)</button>
+        <div class="s18-proof-banner" id="s18ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-inference-autoscale-plan.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_inference-autoscaling-gpu-calculator" data-cta="s18_buy_inference-autoscaling-gpu-calculator">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview production serving & scaling rules in the $9 pack</summary>
+        <pre class="s13-preview"><code># GPU Autoscaling Rules (vLLM / KEDA)
+# Scale-up metric -> vllm_num_requests_waiting > 4 or KV cache > 75%
+# Scale-down cooldown -> 300s minimum to avoid weight-reload thrashing
+# Keep warm_floor >= ceil(avg_rps / replica_rps) for 0 cold-start P99</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to autoscale GPU inference without cold-start outages</h2>
+    <div class="playbook">
+      <ol>
+      <li>Trigger scale-up on KV cache pressure and queue depth, not GPU %. An inference GPU often reports 95% utilization at batch 4 while still having room for batch 32. Scale when waiting requests exceed 4 or KV occupancy crosses 75%.</li>
+      <li>Keep a warm baseline floor for diurnal business traffic. Scale-to-zero works for internal batch jobs, not user-facing APIs. Keep enough warm replicas to absorb 30% of peak traffic while burst nodes boot.</li>
+      <li>Pre-bake or stream safetensors from local NVMe or fast S3. Pulling 140 GB weights over cold internet links stretches cold starts past 3 minutes. Streaming from regional NVMe caches cuts boot time under 30 seconds.</li>
+      <li>Set scale-down stabilization windows to 5 to 10 minutes. Scaling down 60 seconds after a traffic dip causes expensive thrashing where GPUs constantly drop and reload multi-gigabyte checkpoints.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>What metric works best for Kubernetes GPU autoscaling?</h3><p>Export vLLM or TGI Prometheus metrics and scale on num_requests_waiting and gpu_cache_usage_perc rather than CPU or raw GPU utilization.</p></div>
+    <div class="faq-item"><h3>How much does cold-start time affect minimum warm replicas?</h3><p>If cold starts take more than 60 seconds, you need at least 20% to 30% extra warm buffer so sudden bursts don't time out while new replicas load weights.</p></div>
+    <div class="faq-item"><h3>When is static provisioning cheaper than serverless GPU autoscaling?</h3><p>Once your average-to-peak traffic ratio exceeds 65%, reserved static replicas usually cost less than per-second serverless markups.</p></div>
+    <div class="faq-item"><h3>Can I mix reserved warm replicas with spot burst replicas?</h3><p>Yes. Run your warm floor on reserved or on-demand GPUs for SLA stability, and attach a spot or serverless burst pool for the top 40% of peak spikes.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint18-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Keep GPU capacity and serving formulas in your playbook</p>
+    <p class="s12-post__desc">Download all 12 ML Systems cheatsheets, GPU roofline CSVs, and serving flags for $9 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s18_ml0x_inference-autoscaling-gpu-calculator" data-cta="s18_post_inference-autoscaling-gpu-calculator">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related GPU and ML systems calculators</h2>
+    <ul>
+      <li><a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization cost calculator</a>. Audit monthly idle spend across your entire GPU fleet.</li>
+      <li><a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory size calculator</a>. Verify how many concurrent requests one GPU replica can hold.</li>
+      <li><a href="/calculators/speculative-decoding-speedup-calculator.html">Speculative decoding speedup calculator</a>. Increase sustained RPS per replica without buying extra GPUs.</li>
+      <li><a href="/calculators/runpod-vs-modal-vs-lambda-gpu.html">RunPod vs Modal vs Lambda GPU</a>. Compare per-second serverless rates against hourly GPU clouds.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Hardware specs and hourly rates reflect published 2026 cloud and silicon datasheets.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261130-s18-inference-autoscaling-gpu-calculator" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization</a>
+    <a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory</a>
+    <a href="/calculators/transformer-flops-latency-calculator.html">Transformer FLOPs</a>
+    <a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM</a>
+    <a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA VRAM</a>
+    <a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastSnap = {};
+  function calc() {
+    const peakRps = +$('peakRps').value;
+    const avgRatio = +$('avgRatio').value / 100;
+    const rpsRep = +$('rpsPerReplica').value;
+    const coldSec = +$('coldStartSec').value;
+    const hrRate = parseFloat($('replicaHr').value);
+    const headroom = +$('headroomPct').value / 100;
+
+    $('peakRpsVal').textContent = peakRps + ' RPS';
+    $('avgRatioVal').textContent = Math.round(avgRatio * 100) + '%';
+    $('rpsPerReplicaVal').textContent = rpsRep + ' RPS';
+    $('coldStartSecVal').textContent = coldSec + ' sec';
+    $('replicaHrVal').textContent = '$' + hrRate.toFixed(2) + '/hr';
+    $('headroomPctVal').textContent = Math.round(headroom * 100) + '%';
+
+    const avgRps = peakRps * avgRatio;
+    const peakReplicas = Math.ceil((peakRps * (1 + headroom)) / rpsRep);
+    const coldExtra = coldSec >= 90 ? 1 : 0;
+    const warmFloor = Math.max(1, Math.min(peakReplicas, Math.ceil(avgRps / rpsRep) + coldExtra));
+
+    const staticMo = peakReplicas * hrRate * 730;
+    const avgActiveReplicas = Math.max(warmFloor, Math.min(peakReplicas, (avgRps * (1 + headroom * 0.7)) / rpsRep + 0.35));
+    const autoMo = avgActiveReplicas * hrRate * 730;
+    const savedMo = Math.max(0, staticMo - autoMo);
+    const savedYr = savedMo * 12;
+
+    const spotBurstMo = (warmFloor * hrRate + Math.max(0, avgActiveReplicas - warmFloor) * hrRate * 0.55) * 730;
+    const s2zMo = Math.max(0.5, (avgRps / rpsRep) * 1.12) * hrRate * 730;
+
+    lastSnap = { peakRps, avgPct: Math.round(avgRatio*100), rpsRep, coldSec, warmFloor, peakReplicas, staticMo: Math.round(staticMo), autoMo: Math.round(autoMo), savedMo: Math.round(savedMo) };
+
+    $('kpis').innerHTML = `
+      <div class="kpi"><div class="kpi__label">Warm Replica Floor</div><div class="kpi__val">${warmFloor} ${warmFloor===1?'GPU':'GPUs'}</div><div class="kpi__sub">Absorbs ${avgRps.toFixed(1)} avg RPS + ${coldSec}s boot</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">Peak Burst Ceiling</div><div class="kpi__val">${peakReplicas} GPUs</div><div class="kpi__sub">Covers ${peakRps} RPS + ${Math.round(headroom*100)}% buffer</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Autoscaled Spend</div><div class="kpi__val">$${Math.round(autoMo).toLocaleString()}/mo</div><div class="kpi__sub">Avg ${avgActiveReplicas.toFixed(1)} active replicas</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Saved vs Static Peak</div><div class="kpi__val">$${Math.round(savedMo).toLocaleString()}/mo</div><div class="kpi__sub">$${Math.round(savedYr).toLocaleString()}/yr vs $${Math.round(staticMo).toLocaleString()}/mo static</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. Keep ${warmFloor} warm GPU replicas and autoscale up to ${peakReplicas} at peak. That cuts monthly inference spend from $${Math.round(staticMo).toLocaleString()}/mo (static peak) to $${Math.round(autoMo).toLocaleString()}/mo, saving $${Math.round(savedMo).toLocaleString()}/mo.`;
+
+    const rows = [
+      { name: 'Static peak provisioning', w: peakReplicas, p: peakReplicas, mo: staticMo, yr: 0, hi: false },
+      { name: 'Warm floor + on-demand autoscale', w: warmFloor, p: peakReplicas, mo: autoMo, yr: savedYr, hi: true },
+      { name: 'Warm floor + Spot burst (-45% burst)', w: warmFloor, p: peakReplicas, mo: spotBurstMo, yr: Math.max(0, (staticMo - spotBurstMo)*12), hi: false },
+      { name: 'Aggressive scale-to-zero (cold risk)', w: 0, p: peakReplicas, mo: s2zMo, yr: Math.max(0, (staticMo - s2zMo)*12), hi: false }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">${r.w}</td><td class="num">${r.p}</td><td class="num">$${Math.round(r.mo).toLocaleString()}</td><td class="num">$${Math.round(r.yr).toLocaleString()}</td></tr>`).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `Warm floor ${warmFloor} to peak ${peakReplicas} GPUs saves $${Math.round(savedMo).toLocaleString()}/mo vs static`;
+    if (pBtn) pBtn.textContent = `Get the $9 Serving & Scaling Pack →`;
+  }
+  ['peakRps','avgRatio','rpsPerReplica','coldStartSec','replicaHr','headroomPct'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `peak_rps,${lastSnap.peakRps},Peak traffic`,
+      `avg_to_peak_pct,${lastSnap.avgPct},Traffic curve ratio`,
+      `rps_per_replica,${lastSnap.rpsRep},Sustained capacity`,
+      `cold_start_sec,${lastSnap.coldSec},Weight load time`,
+      `warm_floor_replicas,${lastSnap.warmFloor},Minimum always-on GPUs`,
+      `peak_burst_replicas,${lastSnap.peakReplicas},Max autoscale ceiling`,
+      `static_monthly_usd,${lastSnap.staticMo},Always-on peak cost`,
+      `autoscaled_monthly_usd,${lastSnap.autoMo},Saves $${lastSnap.savedMo}/mo`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s18SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-inference-autoscale-plan.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s18ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-inference-autoscale-plan.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'inference-autoscaling-gpu-calculator', file: 'ml0x-inference-autoscale-plan.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'inference-autoscaling-gpu-calculator'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

@@ -84,6 +84,38 @@ python3 .claude/hooks/cost_guard.py --check-spend # exits 2 to block runaway loo
   </aside>
 
   <div class="grid-2">
+    <a href="/calculators/gpu-cluster-utilization-cost-calculator.html" class="link-card">
+      <div class="link-card__title">GPU cluster utilization cost calculator</div>
+      <p class="link-card__desc">Calculate real hourly and monthly GPU cluster waste across H100, H200, B200, and L40S nodes when MFU and scheduling utilization drop below target.</p>
+    </a>
+    <a href="/calculators/kv-cache-memory-size-calculator.html" class="link-card">
+      <div class="link-card__title">KV cache memory size calculator</div>
+      <p class="link-card__desc">Compute exact GQA and MHA KV cache gigabytes per request and max concurrent batch size across FP16, FP8, and INT4 quantization on H100 and H200 GPUs.</p>
+    </a>
+    <a href="/calculators/transformer-flops-latency-calculator.html" class="link-card">
+      <div class="link-card__title">Transformer FLOPs and latency calculator</div>
+      <p class="link-card__desc">Estimate prefill time-to-first-token (TTFT) and decode latency from model parameters, sequence length, batch size, and GPU roofline bandwidth.</p>
+    </a>
+    <a href="/calculators/speculative-decoding-speedup-calculator.html" class="link-card">
+      <div class="link-card__title">Speculative decoding speedup calculator</div>
+      <p class="link-card__desc">Model exact speculative decoding speedup, accepted tokens per verify step, and optimal draft depth gamma across target and draft LLM pairs.</p>
+    </a>
+    <a href="/calculators/tensor-parallelism-vram-calculator.html" class="link-card">
+      <div class="link-card__title">Tensor parallelism VRAM calculator</div>
+      <p class="link-card__desc">Size per-GPU VRAM, NVLink all-reduce latency overhead, and safe TP degree (TP1 to TP8) for 70B to 671B LLMs across H100, H200, and B200 nodes.</p>
+    </a>
+    <a href="/calculators/qlora-fine-tuning-vram-calculator.html" class="link-card">
+      <div class="link-card__title">QLoRA fine-tuning VRAM calculator</div>
+      <p class="link-card__desc">Calculate exact GPU VRAM for QLoRA 4-bit, LoRA 16-bit, and full fine-tuning by model size, LoRA rank, sequence length, and gradient checkpointing.</p>
+    </a>
+    <a href="/calculators/inference-autoscaling-gpu-calculator.html" class="link-card">
+      <div class="link-card__title">Inference autoscaling GPU calculator</div>
+      <p class="link-card__desc">Size minimum warm GPU replicas, burst autoscale ceilings, and monthly cloud spend from peak-to-trough traffic ratios and cold-start times.</p>
+    </a>
+    <a href="/calculators/ml-training-checkpoint-storage-calc.html" class="link-card">
+      <div class="link-card__title">ML training checkpoint storage calculator</div>
+      <p class="link-card__desc">Estimate single checkpoint gigabytes, total object storage bills, and S3 or Lustre write pause times across ZeRO-3, FSDP, and retention policies.</p>
+    </a>
     <a href="/calculators/claude-code-max-vs-api-breakeven.html" class="link-card">
       <div class="link-card__title">Claude Code Max vs API Breakeven Calculator</div>
       <p class="link-card__desc">Compare Claude Max $100 and $200 plans against Anthropic API billing across daily turns, 90% prompt caching, and Opus 4 vs Sonnet 4 splits.</p>
