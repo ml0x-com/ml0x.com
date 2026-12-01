@@ -756,4 +756,49 @@
     <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/openai-o3-mini-vs-deepseek-r1-cost.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/voice-ai-latency-cost-calculator.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/vision-llm-image-token-cost.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/agent-tool-call-budget-calculator.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/enterprise-llm-gateway-savings.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ml0x.com/calculators/ai-engineer-infra-stack-cost.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
 </urlset>

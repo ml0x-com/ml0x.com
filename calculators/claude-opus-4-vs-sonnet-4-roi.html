@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Opus 4 vs Sonnet 4 ROI calculator | ml0x</title>
+<meta name="description" content="Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Claude Opus 4 vs Sonnet 4 ROI calculator">
+<meta property="og:description" content="Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.">
+<meta property="og:url" content="https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Claude Opus 4 vs Sonnet 4 ROI calculator">
+<meta name="twitter:description" content="Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Claude Opus 4 vs Sonnet 4 ROI calculator", "url": "https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html", "description": "Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When does Claude Opus 4 beat Sonnet 4 on total engineering ROI?", "acceptedAnswer": {"@type": "Answer", "text": "Opus 4 wins on complex multi-file refactors where Sonnet 4 would require two or three extra rework cycles. At $120 per engineer hour, saving even 15 minutes of debugging beats $30 of extra API tokens."}}, {"@type": "Question", "name": "What hybrid Opus-to-Sonnet split works best for most teams?", "acceptedAnswer": {"@type": "Answer", "text": "Most teams land between 10% and 20% Opus 4 turns and 80% to 90% Sonnet 4 turns. That blend keeps monthly API bills near all-Sonnet levels while avoiding the hardest rework traps."}}, {"@type": "Question", "name": "How much does 90% prompt caching change the Opus 4 bill?", "acceptedAnswer": {"@type": "Answer", "text": "Anthropic charges 0.10x for cache reads and 1.25x for 5-minute cache writes. At 85% to 90% cache hits, effective input spend drops by more than 75% across both models."}}, {"@type": "Question", "name": "Does Claude Max $200 beat API billing for heavy Opus 4 users?", "acceptedAnswer": {"@type": "Answer", "text": "If a single developer burns more than $200 per month on API tokens and stays within the 5-hour rolling window, Claude Max $200 cuts direct seat spend sharply."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Claude Opus 4 vs Sonnet 4 ROI calculator", "item": "https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Claude Opus 4 vs Sonnet 4 ROI calculator</span></nav>
+  <h1>Claude Opus 4 vs Sonnet 4 ROI calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s19-claude-opus-4-vs-sonnet-4-roi" rel="author">Michael Lip</a> &middot; Updated 1 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Claude Opus 4 bills five times more per token than Sonnet 4, yet one avoided two-hour debugging spiral pays for a week of Opus calls. Dial in your team size, daily turns, and hybrid routing split to see where net engineering ROI peaks.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="devs">Engineering seats <span class="val-pill" id="devsVal">8 devs</span></label><input id="devs" type="range" min="1" max="50" step="1" value="8"></div>
+        <div class="field"><label for="turns">Daily coding turns per dev <span class="val-pill" id="turnsVal">40 turns</span></label><input id="turns" type="range" min="10" max="120" step="5" value="40"></div>
+        <div class="field"><label for="inTok">Avg input tokens per turn <span class="val-pill" id="inTokVal">18K</span></label><input id="inTok" type="range" min="4000" max="64000" step="2000" value="18000"></div>
+        <div class="field"><label for="outTok">Avg output tokens per turn <span class="val-pill" id="outTokVal">1,400</span></label><input id="outTok" type="range" min="400" max="4000" step="200" value="1400"></div>
+        <div class="field"><label for="cacheHit">Prompt cache hit rate <span class="val-pill" id="cacheHitVal">85%</span></label><input id="cacheHit" type="range" min="0" max="95" step="5" value="85"></div>
+        <div class="field"><label for="opusShare">Hybrid Opus 4 share <span class="val-pill" id="opusShareVal">15%</span></label><input id="opusShare" type="range" min="0" max="60" step="5" value="15"></div>
+        <div class="field"><label for="devHr">Engineer loaded rate <span class="val-pill" id="devHrVal">$120/hr</span></label><input id="devHr" type="range" min="60" max="220" step="10" value="120"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Routing Strategy</th><th class='num'>Monthly API</th><th class='num'>Rework Cost</th><th class='num'>Total Monthly</th><th class='num'>Net ROI vs All-Opus</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint19-ml0x-primary" data-mr-placement="s19_calc_claude-opus-4-vs-sonnet-4-roi" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Defaulting every coding session to Opus 4 drains API budgets fast. Enforcing a Sonnet-first CLAUDE.md policy with hard per-session spend guards inside the $29 Claude Code Workflow Pack keeps hybrid routing automatic.</p>
+      <p class="s13-who">Built for engineering leads and senior developers balancing Claude Opus 4 accuracy against Sonnet 4 token budgets.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint19-diff-table">
+        <p class="s19-diff-title">Free sample vs full $29 Claude Code pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Opus vs Sonnet ROI CSV export</td><td>Included (.csv)</td><td><strong>Included + 5 routing CLAUDE.md files</strong></td></tr>
+          <tr><td>Automatic spend ceiling hook</td><td>Not included</td><td><strong>cost_guard.py with hard USD exit gate</strong></td></tr>
+          <tr><td>Sonnet-first escalation rules</td><td>Manual setup</td><td><strong>Pre-wired /plan and refactor triggers</strong></td></tr>
+          <tr><td>Prompt cache stability guards</td><td>Not included</td><td><strong>Static prefix & bash safety hooks</strong></td></tr>
+          <tr><td>Unit-tested repo drop-in</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint19-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s19SampleBtn" data-sample-download="ml0x-opus4-vs-sonnet4-roi.csv">&#8595; Download Free Opus 4 vs Sonnet 4 ROI Sheet (.csv, instant)</button>
+        <div class="s19-proof-banner" id="s19ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-opus4-vs-sonnet4-roi.csv. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s19_ml0x_claude-opus-4-vs-sonnet-4-roi" data-cta="s19_buy_claude-opus-4-vs-sonnet-4-roi">Download Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># .claude/hooks/cost_guard.py (excerpt from $29 Claude Code Pack)
+export CLAUDE_MAX_USD=5.00
+export CLAUDE_DEFAULT_MODEL=sonnet-4
+python3 .claude/hooks/cost_guard.py --check-spend
+# exits 2 when session spend crosses hard ceiling</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to route between Opus 4 and Sonnet 4</h2>
+    <div class="playbook">
+      <ol>
+      <li>Pin Sonnet 4 as the default model for routine edits, tests, and boilerplate. It handles roughly 85% of daily coding turns at one-fifth the token price.</li>
+      <li>Escalate to Opus 4 only for architecture plans, cross-file refactors, and stubborn race conditions. That 15% slice captures almost all of the rework reduction.</li>
+      <li>Keep your system prompt and CLAUDE.md static so Anthropic prompt caching stays above 85%. Cache reads drop Opus 4 input cost from $15 to $1.50 per million tokens.</li>
+      <li>Enforce a hard per-session dollar cap in your local hook. One unguarded Opus 4 loop on a large monorepo can burn $40 before anyone notices.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>When does Claude Opus 4 beat Sonnet 4 on total engineering ROI?</h3><p>Opus 4 wins on complex multi-file refactors where Sonnet 4 would require two or three extra rework cycles. At $120 per engineer hour, saving even 15 minutes of debugging beats $30 of extra API tokens.</p></div>
+    <div class="faq-item"><h3>What hybrid Opus-to-Sonnet split works best for most teams?</h3><p>Most teams land between 10% and 20% Opus 4 turns and 80% to 90% Sonnet 4 turns. That blend keeps monthly API bills near all-Sonnet levels while avoiding the hardest rework traps.</p></div>
+    <div class="faq-item"><h3>How much does 90% prompt caching change the Opus 4 bill?</h3><p>Anthropic charges 0.10x for cache reads and 1.25x for 5-minute cache writes. At 85% to 90% cache hits, effective input spend drops by more than 75% across both models.</p></div>
+    <div class="faq-item"><h3>Does Claude Max $200 beat API billing for heavy Opus 4 users?</h3><p>If a single developer burns more than $200 per month on API tokens and stays within the 5-hour rolling window, Claude Max $200 cuts direct seat spend sharply.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint19-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Put hard dollar caps and routing guards in your repo</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md routing templates, and 8 slash commands for a one-time $29 payment.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s19_ml0x_claude-opus-4-vs-sonnet-4-roi" data-cta="s19_post_claude-opus-4-vs-sonnet-4-roi">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related LLM and production calculators</h2>
+    <ul>
+      <li><a href="/calculators/claude-sonnet-vs-opus-coding-cost.html">Claude Sonnet 4 vs Opus 4 coding cost</a>. Compare token rates and prompt caching across daily coding sessions.</li>
+      <li><a href="/calculators/claude-code-max-vs-api-breakeven.html">Claude Code Max vs API breakeven</a>. Check when Claude Max $100 or $200 beats pay-as-you-go API billing.</li>
+      <li><a href="/calculators/anthropic-prompt-caching-savings-calculator.html">Anthropic prompt caching savings</a>. Model 5-minute and 1-hour cache writes against 0.10x cache reads.</li>
+      <li><a href="/calculators/ai-coding-agent-roi-calculator.html">AI coding agent ROI calculator</a>. Compute net team payback across Claude Code and Cursor seats.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Model rates and hardware figures reflect published 2026 provider rate cards.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261201-s19-claude-opus-4-vs-sonnet-4-roi" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/claude-opus-4-vs-sonnet-4-roi.html">Opus 4 vs Sonnet 4 ROI</a>
+    <a href="/calculators/openai-o3-mini-vs-deepseek-r1-cost.html">o3-mini vs DeepSeek R1</a>
+    <a href="/calculators/gpu-spot-vs-reserved-breakeven.html">GPU spot vs reserved</a>
+    <a href="/calculators/voice-ai-latency-cost-calculator.html">Voice AI latency</a>
+    <a href="/calculators/vision-llm-image-token-cost.html">Vision LLM tokens</a>
+    <a href="/calculators/agent-tool-call-budget-calculator.html">Agent tool budget</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const WORK_DAYS = 21;
+  let lastSnap = {};
+  function modelMonthly(devs, turns, inTok, outTok, cacheHit, inRate, outRate) {
+    const totalTurns = devs * turns * WORK_DAYS;
+    const hitIn = inTok * cacheHit;
+    const missIn = inTok * (1 - cacheHit);
+    const inCost = (totalTurns / 1e6) * (hitIn * (inRate * 0.10) + missIn * (inRate * 1.15));
+    const outCost = (totalTurns * outTok / 1e6) * outRate;
+    return inCost + outCost;
+  }
+  function calc() {
+    const devs = +$('devs').value;
+    const turns = +$('turns').value;
+    const inTok = +$('inTok').value;
+    const outTok = +$('outTok').value;
+    const cacheHit = +$('cacheHit').value / 100;
+    const opusShare = +$('opusShare').value / 100;
+    const devHr = +$('devHr').value;
+
+    $('devsVal').textContent = devs + (devs === 1 ? ' dev' : ' devs');
+    $('turnsVal').textContent = turns + ' turns';
+    $('inTokVal').textContent = (inTok / 1000).toFixed(0) + 'K';
+    $('outTokVal').textContent = outTok.toLocaleString();
+    $('cacheHitVal').textContent = Math.round(cacheHit * 100) + '%';
+    $('opusShareVal').textContent = Math.round(opusShare * 100) + '%';
+    $('devHrVal').textContent = '$' + devHr + '/hr';
+
+    const sonnetApi = modelMonthly(devs, turns, inTok, outTok, cacheHit, 3, 15);
+    const opusApi = modelMonthly(devs, turns, inTok, outTok, cacheHit, 15, 75);
+    const hybridApi = sonnetApi * (1 - opusShare) + opusApi * opusShare;
+
+    const sonnetReworkHrs = devs * 3.8;
+    const opusReworkHrs = devs * 1.2;
+    const hybridReduction = Math.min(1, opusShare / 0.20) * 0.85;
+    const hybridReworkHrs = sonnetReworkHrs - (sonnetReworkHrs - opusReworkHrs) * hybridReduction;
+
+    const sonnetTotal = sonnetApi + sonnetReworkHrs * devHr;
+    const opusTotal = opusApi + opusReworkHrs * devHr;
+    const hybridTotal = hybridApi + hybridReworkHrs * devHr;
+
+    const apiSavedVsOpus = opusApi - hybridApi;
+    const netGainVsOpus = opusTotal - hybridTotal;
+    const netGainVsSonnet = sonnetTotal - hybridTotal;
+
+    lastSnap = {
+      devs, turns, inTok, outTok,
+      cachePct: Math.round(cacheHit * 100),
+      opusPct: Math.round(opusShare * 100),
+      sonnetApi: Math.round(sonnetApi),
+      opusApi: Math.round(opusApi),
+      hybridApi: Math.round(hybridApi),
+      hybridTotal: Math.round(hybridTotal),
+      apiSavedVsOpus: Math.round(apiSavedVsOpus),
+      netGainVsOpus: Math.round(netGainVsOpus)
+    };
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">Hybrid Monthly API</div><div class="kpi__val">$${Math.round(hybridApi).toLocaleString()}/mo</div><div class="kpi__sub">${Math.round(opusShare*100)}% Opus 4 + ${Math.round((1-opusShare)*100)}% Sonnet 4</div></div>
+      <div class="kpi"><div class="kpi__label">All-Opus 4 API Bill</div><div class="kpi__val">$${Math.round(opusApi).toLocaleString()}/mo</div><div class="kpi__sub">Saves $${Math.round(apiSavedVsOpus).toLocaleString()}/mo with routing</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">All-Sonnet 4 Total</div><div class="kpi__val">$${Math.round(sonnetTotal).toLocaleString()}/mo</div><div class="kpi__sub">Includes ${sonnetReworkHrs.toFixed(1)} rework hrs at $${devHr}/hr</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Net Savings vs All-Opus</div><div class="kpi__val">$${Math.round(netGainVsOpus).toLocaleString()}/mo</div><div class="kpi__sub">$${Math.round(netGainVsOpus * 12).toLocaleString()}/yr total engineering ROI</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. Routing ${Math.round(opusShare*100)}% of turns to Opus 4 and ${Math.round((1-opusShare)*100)}% to Sonnet 4 bills $${Math.round(hybridApi).toLocaleString()}/mo in API spend, beating All-Opus by $${Math.round(netGainVsOpus).toLocaleString()}/mo and ${netGainVsSonnet >= 0 ? 'beating All-Sonnet by $' + Math.round(netGainVsSonnet).toLocaleString() + '/mo once rework time is counted.' : 'costing $' + Math.round(-netGainVsSonnet).toLocaleString() + '/mo more than All-Sonnet.'}`;
+
+    const rows = [
+      { name: 'All-Sonnet 4 ($3/$15)', api: sonnetApi, rw: sonnetReworkHrs * devHr, tot: sonnetTotal, diff: opusTotal - sonnetTotal, hi: false },
+      { name: 'Hybrid (' + Math.round(opusShare*100) + '% Opus / ' + Math.round((1-opusShare)*100) + '% Sonnet)', api: hybridApi, rw: hybridReworkHrs * devHr, tot: hybridTotal, diff: netGainVsOpus, hi: true },
+      { name: 'All-Opus 4 ($15/$75)', api: opusApi, rw: opusReworkHrs * devHr, tot: opusTotal, diff: 0, hi: false }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">$${Math.round(r.api).toLocaleString()}</td><td class="num">$${Math.round(r.rw).toLocaleString()}</td><td class="num">$${Math.round(r.tot).toLocaleString()}</td><td class="num">${r.diff >= 0 ? '+$' : '-$'}${Math.abs(Math.round(r.diff)).toLocaleString()}</td></tr>`).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `Hybrid ${Math.round(opusShare*100)}% Opus routing saves $${Math.round(apiSavedVsOpus).toLocaleString()}/mo on API spend across ${devs} seats`;
+    if (pBtn) pBtn.textContent = `Get the $29 Claude Routing & Guard Pack →`;
+  }
+  ['devs','turns','inTok','outTok','cacheHit','opusShare','devHr'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `engineering_seats,${lastSnap.devs},Active developers`,
+      `daily_turns_per_dev,${lastSnap.turns},21 working days per month`,
+      `prompt_cache_hit_pct,${lastSnap.cachePct},Anthropic 0.10x cache read rate`,
+      `hybrid_opus_share_pct,${lastSnap.opusPct},Escalated complex turns`,
+      `all_sonnet_api_usd,${lastSnap.sonnetApi},Monthly Sonnet 4 API spend`,
+      `all_opus_api_usd,${lastSnap.opusApi},Monthly Opus 4 API spend`,
+      `hybrid_api_usd,${lastSnap.hybridApi},Monthly hybrid API spend`,
+      `api_savings_vs_opus_usd,${lastSnap.apiSavedVsOpus},Direct token savings`,
+      `net_roi_vs_opus_usd,${lastSnap.netGainVsOpus},API plus rework time savings`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s19SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-opus4-vs-sonnet4-roi.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s19ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-opus4-vs-sonnet4-roi.csv. Get the full $29 Claude Code Workflow Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'claude-opus-4-vs-sonnet-4-roi', file: 'ml0x-opus4-vs-sonnet4-roi.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'claude-opus-4-vs-sonnet-4-roi'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

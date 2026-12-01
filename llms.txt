@@ -10,9 +10,20 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (90 Free Browser Tools)
+## Interactive AI Engineering, LLM & GPU Calculators (99 Free Browser Tools, 100 Directory URLs)
 
 - [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### LLM and Agent Production Calculators (Sprint 19)
+- [Claude Opus 4 vs Sonnet 4 ROI calculator](https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html) Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.
+- [OpenAI o3-mini vs DeepSeek R1 cost calculator](https://ml0x.com/calculators/openai-o3-mini-vs-deepseek-r1-cost.html) Compare OpenAI o3-mini against DeepSeek R1 reasoning token bills across daily requests, thinking multipliers, context caching, and off-peak rates.
+- [GPU spot vs reserved breakeven calculator](https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html) Find the exact monthly utilization breakeven between cloud spot GPUs, on-demand nodes, and 1-year reserved contracts including preemption overhead.
+- [Fine-tuning dataset token cost calculator](https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html) Estimate total training tokens, API fine-tuning bills, and self-hosted QLoRA GPU hours from dataset rows, average tokens, and epoch count.
+- [Voice AI latency and cost calculator](https://ml0x.com/calculators/voice-ai-latency-cost-calculator.html) Model end-to-end voice agent latency across STT, LLM, and TTS pipelines plus monthly per-minute bills for Deepgram, ElevenLabs, and Realtime API.
+- [Vision LLM image token cost calculator](https://ml0x.com/calculators/vision-llm-image-token-cost.html) Calculate exact image token counts and monthly multimodal API bills across Claude Sonnet 4, GPT-4.1, Gemini 2.5 Pro, and Qwen-VL by resolution.
+- [Agent tool call budget calculator](https://ml0x.com/calculators/agent-tool-call-budget-calculator.html) Model multi-step AI agent tool-call token growth, JSON schema overhead, retry loops, and hard per-run dollar caps across Claude and OpenAI models.
+- [Enterprise LLM gateway savings calculator](https://ml0x.com/calculators/enterprise-llm-gateway-savings.html) Calculate monthly API savings from semantic caching, model tier routing, prompt compression, and hard team budgets across an LLM gateway.
+- [AI engineer infra stack cost calculator](https://ml0x.com/calculators/ai-engineer-infra-stack-cost.html) Budget your full AI engineering stack across LLM APIs, vector databases, evals, observability tracing, and sandbox compute per active user.
 
 ### ML Systems and GPU Production Calculators (Sprint 18)
 - [GPU Cluster Utilization Cost Calculator](https://ml0x.com/calculators/gpu-cluster-utilization-cost-calculator.html) Calculate real hourly and monthly GPU cluster waste across H100, H200, B200, and L40S nodes when MFU and scheduling utilization drop below target.

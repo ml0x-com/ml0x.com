@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPU spot vs reserved breakeven calculator | ml0x</title>
+<meta name="description" content="Find the exact monthly utilization breakeven between cloud spot GPUs, on-demand nodes, and 1-year reserved contracts including preemption overhead.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GPU spot vs reserved breakeven calculator">
+<meta property="og:description" content="Find the exact monthly utilization breakeven between cloud spot GPUs, on-demand nodes, and 1-year reserved contracts including preemption overhead.">
+<meta property="og:url" content="https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GPU spot vs reserved breakeven calculator">
+<meta name="twitter:description" content="Find the exact monthly utilization breakeven between cloud spot GPUs, on-demand nodes, and 1-year reserved contracts including preemption overhead.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "GPU spot vs reserved breakeven calculator", "url": "https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html", "description": "Find the exact monthly utilization breakeven between cloud spot GPUs, on-demand nodes, and 1-year reserved contracts including preemption overhead.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "At how many weekly hours does a 1-year reserved GPU beat on-demand?", "acceptedAnswer": {"@type": "Answer", "text": "At a 30% reserved discount, you break even at 70% utilization, or about 118 active hours per week. Above that line, every extra hour is pure savings."}}, {"@type": "Question", "name": "How does preemption overhead affect real spot GPU pricing?", "acceptedAnswer": {"@type": "Answer", "text": "If spot GPUs are 52% cheaper than on-demand but restarts and lost step progress waste 14% of wall-clock time, your effective spot discount shrinks to roughly 44%."}}, {"@type": "Question", "name": "When should I avoid spot GPUs completely?", "acceptedAnswer": {"@type": "Answer", "text": "Avoid spot nodes for synchronous multi-node training above 32 GPUs unless you have elastic TorchElastic recovery. One preempted rank halts the entire job."}}, {"@type": "Question", "name": "Can I run inference on spot GPUs safely?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you keep a small reserved floor for baseline traffic and put stateless autoscaling replicas on spot nodes behind a fast health check."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "GPU spot vs reserved breakeven calculator", "item": "https://ml0x.com/calculators/gpu-spot-vs-reserved-breakeven.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>GPU spot vs reserved breakeven calculator</span></nav>
+  <h1>GPU spot vs reserved breakeven calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s19-gpu-spot-vs-reserved-breakeven" rel="author">Michael Lip</a> &middot; Updated 1 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Spot GPUs look cheap on a rate card until mid-epoch preemptions wipe out two hours of training progress. Enter your GPU tier, weekly active hours, and interruption tax to find the exact breakeven point against reserved nodes.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="gpu">GPU instance tier</label><select id="gpu">
+          <option value="h100" selected>H100 SXM 80GB ($2.85 on-demand)</option>
+          <option value="h200">H200 SXM 141GB ($3.40 on-demand)</option>
+          <option value="b200">B200 SXM 192GB ($5.80 on-demand)</option>
+          <option value="a100">A100 SXM 80GB ($1.65 on-demand)</option>
+          <option value="l40s">L40S PCIe 48GB ($1.15 on-demand)</option>
+        </select></div>
+        <div class="field"><label for="gpus">Cluster GPU count <span class="val-pill" id="gpusVal">16 GPUs</span></label><input id="gpus" type="range" min="4" max="128" step="4" value="16"></div>
+        <div class="field"><label for="hrsWk">Active hours per week <span class="val-pill" id="hrsWkVal">110 hrs/wk</span></label><input id="hrsWk" type="range" min="20" max="168" step="4" value="110"></div>
+        <div class="field"><label for="spotDisc">Spot discount vs on-demand <span class="val-pill" id="spotDiscVal">52%</span></label><input id="spotDisc" type="range" min="25" max="70" step="1" value="52"></div>
+        <div class="field"><label for="preemptTax">Preemption & checkpoint tax <span class="val-pill" id="preemptTaxVal">14%</span></label><input id="preemptTax" type="range" min="0" max="35" step="1" value="14"></div>
+        <div class="field"><label for="resDisc">1-yr reserved discount <span class="val-pill" id="resDiscVal">30%</span></label><input id="resDisc" type="range" min="15" max="45" step="1" value="30"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Billing Model</th><th class='num'>Effective $/GPU-hr</th><th class='num'>Billed Hrs/Mo</th><th class='num'>Monthly Cost</th><th class='num'>Annual Delta vs On-Demand</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint19-ml0x-primary" data-mr-placement="s19_calc_gpu-spot-vs-reserved-breakeven" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Picking the wrong GPU commitment locks you into either idle reserved capacity or constant spot restarts. Keep the 2026 GPU roofline CSV, MFU sheets, and sizing formulas handy in the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for ML infrastructure teams negotiating cloud GPU reservations or sizing fault-tolerant spot training pools.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + Serving Flags</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint19-diff-table">
+        <p class="s19-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Spot vs reserved breakeven CSV</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>2026 GPU roofline matrix</td><td>Single snapshot</td><td><strong>Full H100, H200, B200, L40S CSV</strong></td></tr>
+          <tr><td>VRAM & quantization ladders</td><td>Not included</td><td><strong>Print-ready FP8, INT4, and KV sheets</strong></td></tr>
+          <tr><td>vLLM & SGLang serving flags</td><td>Not included</td><td><strong>Copy-paste FP8 & batching configs</strong></td></tr>
+          <tr><td>Offline reference bundle</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint19-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s19SampleBtn" data-sample-download="ml0x-gpu-spot-vs-reserved-breakeven.csv">&#8595; Download Free Spot vs Reserved Audit (.csv, instant)</button>
+        <div class="s19-proof-banner" id="s19ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-gpu-spot-vs-reserved-breakeven.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s19_ml0x_gpu-spot-vs-reserved-breakeven" data-cta="s19_buy_gpu-spot-vs-reserved-breakeven">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact GPU roofline lines inside the $9 cheatsheet pack</summary>
+        <pre class="s13-preview"><code># gpu-rooflines-2026.csv (excerpt from $9 ML Systems Cheatsheet Pack)
+gpu,vram_gb,bw_tb_s,fp8_tflops,ridge_batch_70b,cloud_hr_usd
+H100_SXM,80,3.35,1979,42,2.85
+H200_SXM,141,4.80,1979,48,3.40
+B200_SXM,192,8.00,4500,64,5.80</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to mix spot and reserved GPU capacity</h2>
+    <div class="playbook">
+      <ol>
+      <li>Reserve only your predictable 24/7 baseline fleet. If your cluster stays busy 115+ hours a week, a 1-year reserved contract beats on-demand immediately.</li>
+      <li>Keep burst training, hyperparameter sweeps, and batch evals on spot pools. Checkpointing every 15 minutes to local NVMe plus async S3 sync keeps preemption loss under 8%.</li>
+      <li>Measure real spot availability in your target region before committing your pipeline. Cheap spot rates don't help if H100 queues stall for four hours every afternoon.</li>
+      <li>Re-check reserved discounts against newer silicon before signing multi-year deals. A 3-year H100 lock-in can look expensive once H200 and B200 spot rates drop.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>At how many weekly hours does a 1-year reserved GPU beat on-demand?</h3><p>At a 30% reserved discount, you break even at 70% utilization, or about 118 active hours per week. Above that line, every extra hour is pure savings.</p></div>
+    <div class="faq-item"><h3>How does preemption overhead affect real spot GPU pricing?</h3><p>If spot GPUs are 52% cheaper than on-demand but restarts and lost step progress waste 14% of wall-clock time, your effective spot discount shrinks to roughly 44%.</p></div>
+    <div class="faq-item"><h3>When should I avoid spot GPUs completely?</h3><p>Avoid spot nodes for synchronous multi-node training above 32 GPUs unless you have elastic TorchElastic recovery. One preempted rank halts the entire job.</p></div>
+    <div class="faq-item"><h3>Can I run inference on spot GPUs safely?</h3><p>Yes, if you keep a small reserved floor for baseline traffic and put stateless autoscaling replicas on spot nodes behind a fast health check.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint19-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Keep GPU rooflines and token formulas at your desk</p>
+    <p class="s12-post__desc">Get all 12 ML Systems cheatsheets, the 2026 GPU roofline CSV, and production serving flags for a one-time $9 payment.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s19_ml0x_gpu-spot-vs-reserved-breakeven" data-cta="s19_post_gpu-spot-vs-reserved-breakeven">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related LLM and production calculators</h2>
+    <ul>
+      <li><a href="/calculators/gpu-cluster-utilization-cost-calculator.html">GPU cluster utilization cost</a>. Measure idle scheduling waste and active MFU across your fleet.</li>
+      <li><a href="/calculators/inference-autoscaling-gpu-calculator.html">Inference autoscaling GPU calculator</a>. Size warm floors and burst autoscale limits for production serving.</li>
+      <li><a href="/calculators/aws-vs-runpod-vs-lambda-gpu-calculator.html">AWS vs RunPod vs Lambda GPU</a>. Compare cloud GPU hourly rates across five major providers.</li>
+      <li><a href="/calculators/ml-training-checkpoint-storage-calc.html">ML training checkpoint storage</a>. Estimate checkpoint write pauses and object storage bills.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Model rates and hardware figures reflect published 2026 provider rate cards.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261201-s19-gpu-spot-vs-reserved-breakeven" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/claude-opus-4-vs-sonnet-4-roi.html">Opus 4 vs Sonnet 4 ROI</a>
+    <a href="/calculators/openai-o3-mini-vs-deepseek-r1-cost.html">o3-mini vs DeepSeek R1</a>
+    <a href="/calculators/gpu-spot-vs-reserved-breakeven.html">GPU spot vs reserved</a>
+    <a href="/calculators/voice-ai-latency-cost-calculator.html">Voice AI latency</a>
+    <a href="/calculators/vision-llm-image-token-cost.html">Vision LLM tokens</a>
+    <a href="/calculators/agent-tool-call-budget-calculator.html">Agent tool budget</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const GPUS = {
+    h100: { name: 'H100 SXM', od: 2.85 },
+    h200: { name: 'H200 SXM', od: 3.40 },
+    b200: { name: 'B200 SXM', od: 5.80 },
+    a100: { name: 'A100 80GB', od: 1.65 },
+    l40s: { name: 'L40S 48GB', od: 1.15 }
+  };
+  let lastSnap = {};
+  function calc() {
+    const g = GPUS[$('gpu').value];
+    const n = +$('gpus').value;
+    const hrsWk = +$('hrsWk').value;
+    const spotDisc = +$('spotDisc').value / 100;
+    const tax = +$('preemptTax').value / 100;
+    const resDisc = +$('resDisc').value / 100;
+
+    $('gpusVal').textContent = n + ' GPUs';
+    $('hrsWkVal').textContent = hrsWk + ' hrs/wk';
+    $('spotDiscVal').textContent = Math.round(spotDisc * 100) + '%';
+    $('preemptTaxVal').textContent = Math.round(tax * 100) + '%';
+    $('resDiscVal').textContent = Math.round(resDisc * 100) + '%';
+
+    const activeHrsMo = hrsWk * 4.333;
+    const fullHrsMo = 730;
+    const odCost = n * activeHrsMo * g.od;
+    const spotHrNominal = g.od * (1 - spotDisc);
+    const spotEffHr = spotHrNominal * (1 + tax);
+    const spotCost = n * activeHrsMo * spotEffHr;
+    const resHr = g.od * (1 - resDisc);
+    const resCost = n * fullHrsMo * resHr;
+    const resEffHr = resCost / (n * activeHrsMo);
+
+    const beResVsOdWk = 168 * (1 - resDisc);
+    const beResVsSpotWk = Math.min(168, 168 * (resHr / spotEffHr));
+    const winner = spotCost <= resCost && spotCost <= odCost ? 'Spot GPUs' : (resCost <= odCost ? '1-Yr Reserved' : 'On-Demand');
+    const bestCost = Math.min(odCost, spotCost, resCost);
+    const saveVsOd = odCost - bestCost;
+
+    lastSnap = {
+      gpu: g.name, n, hrsWk,
+      odCost: Math.round(odCost),
+      spotCost: Math.round(spotCost),
+      resCost: Math.round(resCost),
+      beResVsOdWk: beResVsOdWk.toFixed(1),
+      beResVsSpotWk: beResVsSpotWk.toFixed(1),
+      winner,
+      saveVsOd: Math.round(saveVsOd)
+    };
+
+    $('kpis').innerHTML = `
+      <div class="kpi ${winner==='Spot GPUs'?'kpi--ok':''}"><div class="kpi__label">Spot Effective Bill</div><div class="kpi__val">$${Math.round(spotCost).toLocaleString()}/mo</div><div class="kpi__sub">$${spotEffHr.toFixed(2)}/GPU-hr after ${Math.round(tax*100)}% tax</div></div>
+      <div class="kpi ${winner==='1-Yr Reserved'?'kpi--ok':''}"><div class="kpi__label">1-Yr Reserved Bill</div><div class="kpi__val">$${Math.round(resCost).toLocaleString()}/mo</div><div class="kpi__sub">$${resEffHr.toFixed(2)}/active hr (730h committed)</div></div>
+      <div class="kpi"><div class="kpi__label">On-Demand Bill</div><div class="kpi__val">$${Math.round(odCost).toLocaleString()}/mo</div><div class="kpi__sub">${Math.round(activeHrsMo)} active hrs/mo per GPU</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">Reserved Breakeven</div><div class="kpi__val">${beResVsOdWk.toFixed(0)} hrs/wk</div><div class="kpi__sub">Beats on-demand (${Math.round((1-resDisc)*100)}% util)</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. At ${hrsWk} active hours/week on ${n}x ${g.name}, ${winner} wins at $${Math.round(bestCost).toLocaleString()}/mo, saving $${Math.round(saveVsOd).toLocaleString()}/mo ($${Math.round(saveVsOd*12).toLocaleString()}/yr) versus on-demand. Reserved beats on-demand above ${beResVsOdWk.toFixed(0)} hrs/wk.`;
+
+    const rows = [
+      { name: 'On-Demand (pay per active hr)', eff: g.od, hrs: Math.round(activeHrsMo), mo: odCost, yr: 0, hi: winner === 'On-Demand' },
+      { name: 'Spot + ' + Math.round(tax*100) + '% preemption tax', eff: spotEffHr, hrs: Math.round(activeHrsMo * (1 + tax)), mo: spotCost, yr: (odCost - spotCost) * 12, hi: winner === 'Spot GPUs' },
+      { name: '1-Yr Reserved (' + Math.round(resDisc*100) + '% off, 24/7)', eff: resEffHr, hrs: 730, mo: resCost, yr: (odCost - resCost) * 12, hi: winner === '1-Yr Reserved' }
+    ];
+    $('rows').innerHTML = rows.map(r => `<tr${r.hi?' class="tt"':''}><td>${r.name}</td><td class="num">$${r.eff.toFixed(2)}</td><td class="num">${r.hrs}</td><td class="num">$${Math.round(r.mo).toLocaleString()}</td><td class="num">${r.yr >= 0 ? '+$' : '-$'}${Math.abs(Math.round(r.yr)).toLocaleString()}</td></tr>`).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `${winner} wins for ${n}x ${g.name} at ${hrsWk} hrs/wk, saving $${Math.round(saveVsOd).toLocaleString()}/mo vs on-demand`;
+    if (pBtn) pBtn.textContent = `Get the $9 GPU Sizing & Roofline Pack →`;
+  }
+  ['gpu','gpus','hrsWk','spotDisc','preemptTax','resDisc'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `gpu_tier,${lastSnap.gpu},Selected accelerator`,
+      `gpu_count,${lastSnap.n},Cluster size`,
+      `active_hours_per_week,${lastSnap.hrsWk},Measured workload duty cycle`,
+      `on_demand_monthly_usd,${lastSnap.odCost},Pay as you go`,
+      `spot_effective_monthly_usd,${lastSnap.spotCost},Includes preemption tax`,
+      `reserved_1yr_monthly_usd,${lastSnap.resCost},730 hours committed`,
+      `reserved_vs_ondemand_breakeven_hrswk,${lastSnap.beResVsOdWk},Weekly hours threshold`,
+      `recommended_tier,${lastSnap.winner},Lowest monthly total`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s19SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-gpu-spot-vs-reserved-breakeven.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s19ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-gpu-spot-vs-reserved-breakeven.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'gpu-spot-vs-reserved-breakeven', file: 'ml0x-gpu-spot-vs-reserved-breakeven.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'gpu-spot-vs-reserved-breakeven'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

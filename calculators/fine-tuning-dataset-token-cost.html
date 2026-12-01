@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fine-tuning dataset token cost calculator | ml0x</title>
+<meta name="description" content="Estimate total training tokens, API fine-tuning bills, and self-hosted QLoRA GPU hours from dataset rows, average tokens, and epoch count.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fine-tuning dataset token cost calculator">
+<meta property="og:description" content="Estimate total training tokens, API fine-tuning bills, and self-hosted QLoRA GPU hours from dataset rows, average tokens, and epoch count.">
+<meta property="og:url" content="https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Fine-tuning dataset token cost calculator">
+<meta name="twitter:description" content="Estimate total training tokens, API fine-tuning bills, and self-hosted QLoRA GPU hours from dataset rows, average tokens, and epoch count.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:920px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-muted)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(37,99,235,0.06)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fine-tuning dataset token cost calculator", "url": "https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html", "description": "Estimate total training tokens, API fine-tuning bills, and self-hosted QLoRA GPU hours from dataset rows, average tokens, and epoch count.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How are billed fine-tuning tokens calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply your training rows (excluding the validation split) by average tokens per example, then multiply by the number of epochs. Twenty-five thousand rows at 1,200 tokens over 3 epochs equals 81 million training tokens after a 10% validation split."}}, {"@type": "Question", "name": "Why is self-hosted QLoRA so much cheaper per training run than hosted APIs?", "acceptedAnswer": {"@type": "Answer", "text": "On an H100 SXM at $2.85/hr, a 32B QLoRA run processes roughly 18,000 tokens per second with sequence packing, putting raw compute cost under $0.05 per million tokens."}}, {"@type": "Question", "name": "How many epochs do I need for supervised fine-tuning?", "acceptedAnswer": {"@type": "Answer", "text": "Most instruction and domain fine-tunes converge in 2 to 3 epochs. Pushing past 4 epochs on small datasets often hurts generalization and increases hallucination."}}, {"@type": "Question", "name": "Should I include system prompts in every training example?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if your production prompts use that exact system message. Otherwise strip repeated boilerplate or keep it short so you aren't paying to train on the same 600-token header every row."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Fine-tuning dataset token cost calculator", "item": "https://ml0x.com/calculators/fine-tuning-dataset-token-cost.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Fine-tuning dataset token cost calculator</span></nav>
+  <h1>Fine-tuning dataset token cost calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s19-fine-tuning-dataset-token-cost" rel="author">Michael Lip</a> &middot; Updated 1 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>A 25,000-row dataset looks modest until three epochs turn it into 90 million billed training tokens. Size your dataset tokens, hosted fine-tuning bill, and self-hosted QLoRA GPU cost side by side.</p>
+
+  <section id="calculator">
+    <h2>Interactive calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="target">Training target</label><select id="target">
+          <option value="gpt41m">GPT-4.1-mini API ($5/M train tokens)</option>
+          <option value="gpt41">GPT-4.1 API ($25/M train tokens)</option>
+          <option value="qwen32" selected>Qwen 2.5 32B QLoRA (self-hosted)</option>
+          <option value="llama70">Llama 3.3 70B QLoRA (self-hosted)</option>
+          <option value="llama8">Llama 3.1 8B QLoRA (self-hosted)</option>
+        </select></div>
+        <div class="field"><label for="rowsCnt">Dataset examples <span class="val-pill" id="rowsCntVal">25,000 rows</span></label><input id="rowsCnt" type="range" min="1000" max="200000" step="1000" value="25000"></div>
+        <div class="field"><label for="tokRow">Avg tokens per example <span class="val-pill" id="tokRowVal">1,200 tok</span></label><input id="tokRow" type="range" min="256" max="8192" step="128" value="1200"></div>
+        <div class="field"><label for="epochs">Training epochs <span class="val-pill" id="epochsVal">3 epochs</span></label><input id="epochs" type="range" min="1" max="8" step="1" value="3"></div>
+        <div class="field"><label for="valPct">Validation split <span class="val-pill" id="valPctVal">10%</span></label><input id="valPct" type="range" min="5" max="20" step="5" value="10"></div>
+        <div class="field"><label for="gpuHr">Cloud GPU hourly rate <span class="val-pill" id="gpuHrVal">$2.85/hr</span></label><input id="gpuHr" type="range" min="1.15" max="5.80" step="0.15" value="2.85"></div>
+        
+      </div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Fine-Tuning Path</th><th class='num'>Train Tokens</th><th class='num'>Est. GPU Hrs</th><th class='num'>Run Cost</th><th class='num'>Cost per 1M Tok</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="ml-pack" data-cro="sprint19-ml0x-primary" data-mr-placement="s19_calc_fine-tuning-dataset-token-cost" aria-label="ml0x ML Systems Cheatsheet Pack">
+      <div class="s12-cro__tag">ML Systems Reference &middot; $9 Once</div>
+      <div class="s13-echo-badge" id="s13EchoBadge" aria-live="polite">Calculated setup ready. Adjust controls above to customize.</div>
+      <p class="s12-cro__lead">Fine-tuning runs waste money fast when LoRA rank, batch size, and VRAM headroom aren't sized up front. Grab the QLoRA VRAM sheets and 6N training FLOPs formulas in the $9 ML Systems Cheatsheet Pack.</p>
+      <p class="s13-who">Built for ML engineers budgeting supervised fine-tuning datasets across hosted APIs and open-weight QLoRA runs.</p>
+      <p class="s13-files">Instant 10s download. <code>12 PDF Sheets + Markdown + HTML + 2026 GPU Roofline CSV + Serving Flags</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint19-diff-table">
+        <p class="s19-diff-title">Free sample vs full $9 cheatsheet pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Sample ($0)</th><th>Full $9 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>Dataset token budget CSV</td><td>Included (.csv)</td><td><strong>Included + 12 Letter-size PDF sheets</strong></td></tr>
+          <tr><td>QLoRA & LoRA VRAM equations</td><td>Single snapshot</td><td><strong>Full 4-term training memory sheet</strong></td></tr>
+          <tr><td>6N training FLOPs reference</td><td>Not included</td><td><strong>Print-ready compute & epoch guide</strong></td></tr>
+          <tr><td>2026 GPU roofline CSV</td><td>Not included</td><td><strong>H100, H200, B200, RTX 5090 rates</strong></td></tr>
+          <tr><td>Offline reference formats</td><td>1 CSV export</td><td><strong>PDF + HTML + Markdown + CSV bundle</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint19-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s19SampleBtn" data-sample-download="ml0x-fine-tuning-dataset-budget.csv">&#8595; Download Free Fine-Tuning Token Budget (.csv, instant)</button>
+        <div class="s19-proof-banner" id="s19ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-fine-tuning-dataset-budget.csv. Get the full $9 ML Systems Cheatsheet Pack below</div>
+      </div>
+      <a href="#ml-pack" class="s12-cta-btn" id="s13PrimaryBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s19_ml0x_fine-tuning-dataset-token-cost" data-cta="s19_buy_fine-tuning-dataset-token-cost">Download ML Systems Cheatsheet Pack ($9) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact GPU roofline lines inside the $9 cheatsheet pack</summary>
+        <pre class="s13-preview"><code># gpu-rooflines-2026.csv (excerpt from $9 ML Systems Cheatsheet Pack)
+gpu,vram_gb,bw_tb_s,fp8_tflops,ridge_batch_70b,cloud_hr_usd
+H100_SXM,80,3.35,1979,42,2.85
+H200_SXM,141,4.80,1979,48,3.40
+B200_SXM,192,8.00,4500,64,5.80</code></pre>
+        <ul>
+          <li>12 Letter-size ML systems cheatsheets covering KV cache GQA, VRAM quantization ladders, FLOPs rooflines, and MCC/ROC metrics.</li>
+          <li>Machine-readable 2026 GPU roofline CSV for H100, H200, B200, A100, L40S, and RTX 5090 nodes.</li>
+          <li>Copy-paste vLLM and SGLang FP8 serving flags delivered in PDF, HTML, Markdown, and CSV formats.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to keep fine-tuning dataset costs low</h2>
+    <div class="playbook">
+      <ol>
+      <li>Deduplicate and filter noisy rows before training. Cutting 30% of low-signal examples trims training cost by 30% and usually improves held-out eval accuracy.</li>
+      <li>Start with 2 to 3 epochs on a 5,000-row pilot slice. Watching validation loss on a small pilot catches overfitting before you pay for a 200K-row run.</li>
+      <li>Pack short sequences together during QLoRA training. Sequence packing removes padding waste and can double effective tokens per second on H100 nodes.</li>
+      <li>Compare hosted API fine-tuning against self-hosted QLoRA on total 12-month hosting cost, not just the training bill. Dedicated GPUs cost far more to keep warm than a one-off API run.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>How are billed fine-tuning tokens calculated?</h3><p>Multiply your training rows (excluding the validation split) by average tokens per example, then multiply by the number of epochs. Twenty-five thousand rows at 1,200 tokens over 3 epochs equals 81 million training tokens after a 10% validation split.</p></div>
+    <div class="faq-item"><h3>Why is self-hosted QLoRA so much cheaper per training run than hosted APIs?</h3><p>On an H100 SXM at $2.85/hr, a 32B QLoRA run processes roughly 18,000 tokens per second with sequence packing, putting raw compute cost under $0.05 per million tokens.</p></div>
+    <div class="faq-item"><h3>How many epochs do I need for supervised fine-tuning?</h3><p>Most instruction and domain fine-tunes converge in 2 to 3 epochs. Pushing past 4 epochs on small datasets often hurts generalization and increases hallucination.</p></div>
+    <div class="faq-item"><h3>Should I include system prompts in every training example?</h3><p>Yes, if your production prompts use that exact system message. Otherwise strip repeated boilerplate or keep it short so you aren't paying to train on the same 600-token header every row.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint19-postresult" aria-label="ml0x ML Systems Cheatsheet Pack">
+    <p class="s12-post__title">Keep GPU rooflines and token formulas at your desk</p>
+    <p class="s12-post__desc">Get all 12 ML Systems cheatsheets, the 2026 GPU roofline CSV, and production serving flags for a one-time $9 payment.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#ml-pack" class="s12-cta-btn" id="s13PostBtn" data-checkout="https://buy.stripe.com/28EdRad2Ogsgfopc3343S43?client_reference_id=s19_ml0x_fine-tuning-dataset-token-cost" data-cta="s19_post_fine-tuning-dataset-token-cost">Get ML Systems Cheatsheet Pack ($9) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related LLM and production calculators</h2>
+    <ul>
+      <li><a href="/calculators/qlora-fine-tuning-vram-calculator.html">QLoRA fine-tuning VRAM calculator</a>. Size exact 4-bit QLoRA and 16-bit LoRA GPU memory requirements.</li>
+      <li><a href="/calculators/fine-tuning-vs-rag-cost.html">Fine-tuning vs RAG cost</a>. Compare 12-month fine-tuning TCO against a RAG stack.</li>
+      <li><a href="/calculators/lora-rank-sizing-calculator.html">LoRA rank sizing calculator</a>. Compute trainable parameter counts and adapter sizes from r=4 to r=256.</li>
+      <li><a href="/calculators/llm-fine-tuning-cost-calculator.html">LLM fine-tuning cost calculator</a>. Estimate full fine-tuning versus LoRA wall-clock hours.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Model rates and hardware figures reflect published 2026 provider rate cards.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261201-s19-fine-tuning-dataset-token-cost" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/claude-opus-4-vs-sonnet-4-roi.html">Opus 4 vs Sonnet 4 ROI</a>
+    <a href="/calculators/openai-o3-mini-vs-deepseek-r1-cost.html">o3-mini vs DeepSeek R1</a>
+    <a href="/calculators/gpu-spot-vs-reserved-breakeven.html">GPU spot vs reserved</a>
+    <a href="/calculators/voice-ai-latency-cost-calculator.html">Voice AI latency</a>
+    <a href="/calculators/vision-llm-image-token-cost.html">Vision LLM tokens</a>
+    <a href="/calculators/agent-tool-call-budget-calculator.html">Agent tool budget</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const TARGETS = {
+    gpt41m: { name: 'GPT-4.1-mini API', apiPerM: 5.0, tps: 0, gpus: 0 },
+    gpt41:  { name: 'GPT-4.1 API', apiPerM: 25.0, tps: 0, gpus: 0 },
+    llama8: { name: 'Llama 3.1 8B QLoRA', apiPerM: 0, tps: 42000, gpus: 1 },
+    qwen32: { name: 'Qwen 2.5 32B QLoRA', apiPerM: 0, tps: 18000, gpus: 1 },
+    llama70:{ name: 'Llama 3.3 70B QLoRA', apiPerM: 0, tps: 9500, gpus: 2 }
+  };
+  let lastSnap = {};
+  function calc() {
+    const tKey = $('target').value;
+    const t = TARGETS[tKey];
+    const rows = +$('rowsCnt').value;
+    const tokRow = +$('tokRow').value;
+    const epochs = +$('epochs').value;
+    const valPct = +$('valPct').value / 100;
+    const gpuHr = +$('gpuHr').value;
+
+    $('rowsCntVal').textContent = rows.toLocaleString() + ' rows';
+    $('tokRowVal').textContent = tokRow.toLocaleString() + ' tok';
+    $('epochsVal').textContent = epochs + (epochs === 1 ? ' epoch' : ' epochs');
+    $('valPctVal').textContent = Math.round(valPct * 100) + '%';
+    $('gpuHrVal').textContent = '$' + gpuHr.toFixed(2) + '/hr';
+
+    const trainRows = Math.round(rows * (1 - valPct));
+    const trainTok = trainRows * tokRow * epochs;
+    const trainM = trainTok / 1e6;
+
+    function runStats(cfg) {
+      if (cfg.apiPerM > 0) {
+        const cost = trainM * cfg.apiPerM;
+        return { hrs: 0, cost, perM: cfg.apiPerM };
+      }
+      const hrs = (trainTok / cfg.tps) / 3600;
+      const billedHrs = hrs * cfg.gpus;
+      const cost = billedHrs * gpuHr;
+      return { hrs: billedHrs, cost, perM: trainM > 0 ? cost / trainM : 0 };
+    }
+
+    const sel = runStats(t);
+    const apiMini = runStats(TARGETS.gpt41m);
+    const apiFull = runStats(TARGETS.gpt41);
+    const q32 = runStats(TARGETS.qwen32);
+    const l70 = runStats(TARGETS.llama70);
+
+    lastSnap = {
+      target: t.name, rows, tokRow, epochs,
+      trainM: trainM.toFixed(1),
+      selCost: sel.cost.toFixed(2),
+      selHrs: sel.hrs.toFixed(1),
+      apiMiniCost: apiMini.cost.toFixed(2),
+      apiFullCost: apiFull.cost.toFixed(2)
+    };
+
+    $('kpis').innerHTML = `
+      <div class="kpi"><div class="kpi__label">Total Training Tokens</div><div class="kpi__val">${trainM.toFixed(1)}M</div><div class="kpi__sub">${trainRows.toLocaleString()} train rows x ${epochs} epochs</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Selected Run Cost</div><div class="kpi__val">$${sel.cost < 100 ? sel.cost.toFixed(2) : Math.round(sel.cost).toLocaleString()}</div><div class="kpi__sub">${t.name} ($${sel.perM.toFixed(2)}/1M tok)</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">GPT-4.1-mini API</div><div class="kpi__val">$${Math.round(apiMini.cost).toLocaleString()}</div><div class="kpi__sub">$5.00/1M training tokens</div></div>
+      <div class="kpi"><div class="kpi__label">Self-Hosted GPU Hrs</div><div class="kpi__val">${sel.hrs > 0 ? sel.hrs.toFixed(1) + ' hrs' : q32.hrs.toFixed(1) + ' hrs'}</div><div class="kpi__sub">${sel.hrs > 0 ? 'Selected QLoRA compute' : 'Reference Qwen 32B QLoRA'}</div></div>
+    `;
+
+    $('verdict').innerHTML = `Verdict. Your ${rows.toLocaleString()}-row dataset generates ${trainM.toFixed(1)}M training tokens over ${epochs} epochs. Running ${t.name} costs $${sel.cost < 100 ? sel.cost.toFixed(2) : Math.round(sel.cost).toLocaleString()} versus $${Math.round(apiMini.cost).toLocaleString()} on GPT-4.1-mini API and $${Math.round(apiFull.cost).toLocaleString()} on GPT-4.1 API.`;
+
+    const tbl = [
+      { key: 'llama8', name: 'Llama 3.1 8B QLoRA (1 GPU)', st: runStats(TARGETS.llama8) },
+      { key: 'qwen32', name: 'Qwen 2.5 32B QLoRA (1 GPU)', st: q32 },
+      { key: 'llama70', name: 'Llama 3.3 70B QLoRA (2 GPUs)', st: l70 },
+      { key: 'gpt41m', name: 'GPT-4.1-mini Hosted API', st: apiMini },
+      { key: 'gpt41', name: 'GPT-4.1 Hosted API', st: apiFull }
+    ];
+    $('rows').innerHTML = tbl.map(r => `<tr${r.key===tKey?' class="tt"':''}><td>${r.name}</td><td class="num">${trainM.toFixed(1)}M</td><td class="num">${r.st.hrs > 0 ? r.st.hrs.toFixed(1) + 'h' : 'Managed'}</td><td class="num">$${r.st.cost < 100 ? r.st.cost.toFixed(2) : Math.round(r.st.cost).toLocaleString()}</td><td class="num">$${r.st.perM.toFixed(2)}</td></tr>`).join('');
+
+    const badge = $('s13EchoBadge');
+    const pBtn = $('s13PrimaryBtn');
+    if (badge) badge.textContent = `${trainM.toFixed(1)}M train tokens on ${t.name} costs $${sel.cost < 100 ? sel.cost.toFixed(2) : Math.round(sel.cost).toLocaleString()}`;
+    if (pBtn) pBtn.textContent = `Get the $9 QLoRA & VRAM Cheatsheet Pack →`;
+  }
+  ['target','rowsCnt','tokRow','epochs','valPct','gpuHr'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  calc();
+
+  function buildSample() {
+    return [
+      'metric,value,notes',
+      `target_model,${lastSnap.target},Selected training path`,
+      `dataset_rows,${lastSnap.rows},Total examples before split`,
+      `avg_tokens_per_row,${lastSnap.tokRow},Prompt plus completion`,
+      `epochs,${lastSnap.epochs},Training passes`,
+      `total_train_tokens_millions,${lastSnap.trainM},Billed training volume`,
+      `selected_run_cost_usd,${lastSnap.selCost},Estimated compute or API bill`,
+      `gpt41_mini_api_usd,${lastSnap.apiMiniCost},Hosted mini reference`,
+      `gpt41_api_usd,${lastSnap.apiFullCost},Hosted flagship reference`
+    ].join('\n');
+  }
+        
+  var sampleBtn = $('s19SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      var content = buildSample();
+      var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'ml0x-fine-tuning-dataset-budget.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      var b = $('s19ProofBanner');
+      if (b) { b.textContent = 'Downloaded ml0x-fine-tuning-dataset-budget.csv. Get the full $9 ML Systems Cheatsheet Pack below'; b.hidden = false; }
+      if (typeof gtag === 'function') gtag('event', 'sample_download', { site: 'ml0x.com', slug: 'fine-tuning-dataset-token-cost', file: 'ml0x-fine-tuning-dataset-budget.csv' });
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      var targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      if (typeof gtag === 'function') {
+        gtag('event', 'begin_checkout_click', {
+          site: 'ml0x.com',
+          cta: btn.getAttribute('data-cta') || '',
+          slug: 'fine-tuning-dataset-token-cost'
+        });
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>
