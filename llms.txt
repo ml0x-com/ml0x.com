@@ -10,9 +10,12 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (99 Free Browser Tools, 100 Directory URLs)
+## Interactive AI Engineering, LLM & GPU Calculators (100 Free Browser Tools, 101 Directory URLs)
 
 - [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### Flagship 2026 Pricing Matrix (Sprint 21)
+- [2026 LLM API pricing and throughput matrix](https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html) Interactive filterable and sortable matrix comparing live monthly token bills, prompt cache discounts, and decode throughput across 10 major 2026 models with instant CSV export.
 
 ### LLM and Agent Production Calculators (Sprint 19)
 - [Claude Opus 4 vs Sonnet 4 ROI calculator](https://ml0x.com/calculators/claude-opus-4-vs-sonnet-4-roi.html) Compare Claude Opus 4 against Sonnet 4 engineering ROI across daily turns, rework rates, 90% prompt caching, and hybrid routing splits.

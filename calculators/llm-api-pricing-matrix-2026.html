@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 LLM API pricing and throughput matrix | ml0x</title>
+<meta name="description" content="Compare 2026 LLM API pricing, decode throughput, and live monthly token bills across 10 models including Claude 4, GPT-5, Gemini 2.5, and DeepSeek R1.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026 LLM API pricing and throughput matrix">
+<meta property="og:description" content="Compare 2026 LLM API pricing, decode throughput, and live monthly token bills across 10 models including Claude 4, GPT-5, Gemini 2.5, and DeepSeek R1.">
+<meta property="og:url" content="https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2026 LLM API pricing and throughput matrix">
+<meta name="twitter:description" content="Compare 2026 LLM API pricing, decode throughput, and live monthly token bills across 10 models including Claude 4, GPT-5, Gemini 2.5, and DeepSeek R1.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc thead th.sortable{cursor:pointer;user-select:none}
+.llm-calc thead th.sortable:hover{color:var(--ink)}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.llm-calc .filter-pills{display:flex;flex-wrap:wrap;gap:6px}
+.llm-calc .filter-pill{font-family:var(--font-mono);font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:980px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink-muted);cursor:pointer;min-height:36px}
+.llm-calc .filter-pill[aria-pressed="true"]{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.llm-calc .sort-wrap{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-muted)}
+.llm-calc .sort-wrap select{padding:7px 10px;font:12.5px var(--font-mono);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink)}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .tier-tag{display:inline-block;font-family:var(--font-mono);font-size:10.5px;padding:2px 6px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-muted);white-space:nowrap}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.llm-calc .sort-wrap{width:100%}.llm-calc .sort-wrap select{flex:1;min-width:0}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "2026 LLM API pricing and throughput matrix", "url": "https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html", "description": "Compare 2026 LLM API pricing, decode throughput, and live monthly token bills across 10 models including Claude 4, GPT-5, Gemini 2.5, and DeepSeek R1.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which 2026 LLM API gives the lowest monthly bill at 50M input tokens?", "acceptedAnswer": {"@type": "Answer", "text": "Gemini 2.5 Flash is the lowest-cost option in this matrix at $0.15 per million input tokens and $0.60 per million output tokens. Llama 4 Maverick and DeepSeek V3 sit right behind it for open-weights workloads."}}, {"@type": "Question", "name": "How much does prompt caching cut monthly LLM API spend?", "acceptedAnswer": {"@type": "Answer", "text": "Anthropic discounts cached input reads by 90% on Claude 4 Sonnet and Claude 4 Opus. Google and DeepSeek discount cached input by 75%, while OpenAI cuts cached input by 50%."}}, {"@type": "Question", "name": "Why does decode throughput matter alongside per-token price?", "acceptedAnswer": {"@type": "Answer", "text": "Interactive coding agents and chat tools block on output token speed. A model running at 42 tok/s takes nearly five times longer per response than a 215 tok/s model even when both return identical output length."}}, {"@type": "Question", "name": "When should a team route traffic across two models instead of one?", "acceptedAnswer": {"@type": "Answer", "text": "Split routing pays off as soon as monthly token bills pass $500. Send routine classification, extraction, and test fixes to Gemini 2.5 Flash, DeepSeek V3, or Claude 4 Sonnet, and reserve Claude 4 Opus or GPT-5 for multi-file architecture steps."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "2026 LLM API pricing and throughput matrix", "item": "https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>2026 LLM API pricing and throughput matrix</span></nav>
+  <h1>2026 LLM API pricing and throughput matrix</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s21-llm-api-pricing-matrix-2026" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Picking the wrong default LLM can multiply your monthly API bill by 50x with no visible jump in production accuracy. Slide your monthly input and output token volume below to recalculate live USD spend across 10 major 2026 models, filter by provider class, and export the exact matrix as CSV.</p>
+
+  <section id="calculator">
+    <h2>Interactive 2026 pricing and throughput matrix</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="inVol">Monthly input tokens <span class="val-pill" id="inVolVal">50M/mo</span></label><input id="inVol" type="range" min="1" max="500" step="1" value="50"></div>
+        <div class="field"><label for="outVol">Monthly output tokens <span class="val-pill" id="outVolVal">15M/mo</span></label><input id="outVol" type="range" min="1" max="200" step="1" value="15"></div>
+        <div class="field"><label for="cacheHit">Prompt cache hit rate <span class="val-pill" id="cacheHitVal">50%</span></label><input id="cacheHit" type="range" min="0" max="90" step="5" value="50"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filter models by category">
+          <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All 10 models</button>
+          <button type="button" class="filter-pill" data-filter="proprietary" aria-pressed="false">Proprietary</button>
+          <button type="button" class="filter-pill" data-filter="open" aria-pressed="false">Open weights</button>
+          <button type="button" class="filter-pill" data-filter="reasoning" aria-pressed="false">Reasoning</button>
+          <button type="button" class="filter-pill" data-filter="longctx" aria-pressed="false">1M context</button>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortBy">Sort</label>
+          <select id="sortBy">
+            <option value="monthly-asc" selected>Lowest monthly USD</option>
+            <option value="monthly-desc">Highest monthly USD</option>
+            <option value="tps-desc">Fastest decode (tok/s)</option>
+            <option value="in-asc">Lowest input $/1M</option>
+            <option value="ctx-desc">Largest context</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name-asc">Model</th>
+              <th>Provider</th>
+              <th class="num sortable" data-sort="in-asc">Input $/1M</th>
+              <th class="num sortable" data-sort="out-asc">Output $/1M</th>
+              <th class="num sortable" data-sort="tps-desc">Speed (tok/s)</th>
+              <th class="num sortable" data-sort="ctx-desc">Context</th>
+              <th class="num sortable" data-sort="monthly-asc">Monthly USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint21-ml0x-primary" data-mr-placement="s21_calc_llm-api-pricing-matrix-2026" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s21EchoBadge" aria-live="polite">Calculated matrix ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">Rate cards only tell half the story when an unguarded coding agent burns through Opus tokens in a retry loop. Drop in <code>cost_guard.py</code> and Sonnet-first routing templates from the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for developers running Claude Code, hybrid API routing, and automated coding loops every day.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint21-diff-table">
+        <p class="s19-diff-title">Free CSV matrix vs full $29 Claude Code pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>2026 10-model pricing CSV</td><td>Included (.csv)</td><td><strong>Included + live routing rules</strong></td></tr>
+          <tr><td>Hard per-run USD kill-switch</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Sonnet-first model routing</td><td>Manual spreadsheet</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Bash &amp; file-protection hooks</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Verified test coverage</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint21-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s21SampleBtn" data-sample-btn="ml0x-llm-api-pricing-2026.csv" data-sample-download="ml0x-llm-api-pricing-2026.csv">&#8595; Export 2026 Pricing Matrix (.csv, live slider values)</button>
+        <div class="s19-proof-banner" id="s21ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-llm-api-pricing-2026.csv with your live token volume. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s21PrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s21_ml0x_llm-api-pricing-matrix-2026" data-cta="s21_buy_llm-api-pricing-matrix-2026">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># .claude/hooks/cost_guard.py (excerpt from $29 Claude Code Pack)
+export CLAUDE_MAX_USD=5.00
+export CLAUDE_DEFAULT_MODEL=sonnet-4
+python3 .claude/hooks/cost_guard.py --check-spend
+# exits 2 when session spend crosses hard ceiling</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How teams cut 2026 LLM API bills without losing quality</h2>
+    <div class="playbook">
+      <ol>
+        <li>Route by task difficulty instead of defaulting every request to a frontier model. Sending 80% of traffic to Gemini 2.5 Flash, DeepSeek V3, or Claude 4 Sonnet and reserving Claude 4 Opus or GPT-5 for complex planning cuts bills by 60% or more.</li>
+        <li>Keep your system prompt and tool schemas byte-identical across turns. Anthropic cuts cached input reads by 90%, while Google and DeepSeek cut cached input by 75%.</li>
+        <li>Measure output tokens separately from input tokens. Output tokens cost 3x to 8x more per million across almost every provider, so verbose JSON wrappers and unclipped chain-of-thought logs dominate monthly bills.</li>
+        <li>Enforce hard per-run spend ceilings in code before letting agents run overnight. A single stuck retry loop on a $75/1M output model can erase a month of prompt-caching savings in one hour.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Which 2026 LLM API gives the lowest monthly bill at 50M input tokens?</h3><p>Gemini 2.5 Flash is the lowest-cost option in this matrix at $0.15 per million input tokens and $0.60 per million output tokens. Llama 4 Maverick and DeepSeek V3 sit right behind it for open-weights workloads.</p></div>
+    <div class="faq-item"><h3>How much does prompt caching cut monthly LLM API spend?</h3><p>Anthropic discounts cached input reads by 90% on Claude 4 Sonnet and Claude 4 Opus. Google and DeepSeek discount cached input by 75%, while OpenAI cuts cached input by 50%.</p></div>
+    <div class="faq-item"><h3>Why does decode throughput matter alongside per-token price?</h3><p>Interactive coding agents and chat tools block on output token speed. A model running at 42 tok/s takes nearly five times longer per response than a 215 tok/s model even when both return identical output length.</p></div>
+    <div class="faq-item"><h3>When should a team route traffic across two models instead of one?</h3><p>Split routing pays off as soon as monthly token bills pass $500. Send routine classification, extraction, and test fixes to Gemini 2.5 Flash, DeepSeek V3, or Claude 4 Sonnet, and reserve Claude 4 Opus or GPT-5 for multi-file architecture steps.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint21-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Put hard dollar caps and model routing guards in your repo</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md routing templates, and 8 slash commands for a one-time $29 payment.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s21PostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s21_ml0x_llm-api-pricing-matrix-2026" data-cta="s21_post_llm-api-pricing-matrix-2026">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related LLM and production calculators</h2>
+    <ul>
+      <li><a href="/calculators/claude-opus-4-vs-sonnet-4-roi.html">Claude Opus 4 vs Sonnet 4 ROI</a>. Model hybrid coding splits and rework rates between Opus and Sonnet.</li>
+      <li><a href="/calculators/openai-o3-mini-vs-deepseek-r1-cost.html">OpenAI o3-mini vs DeepSeek R1 cost</a>. Compare reasoning token multipliers and off-peak discounts.</li>
+      <li><a href="/calculators/enterprise-llm-gateway-savings.html">Enterprise LLM gateway savings</a>. Quantify savings from semantic caching and automatic tier routing.</li>
+      <li><a href="/calculators/agent-tool-call-budget-calculator.html">Agent tool call budget</a>. Model quadratic input growth across multi-step tool loops.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser with zero external API calls. Model rates, cache discounts, and median decode throughput reflect published 2026 provider rate cards and serverless benchmarks.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s21-llm-api-pricing-matrix-2026" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/llm-api-pricing-matrix-2026.html">2026 LLM API pricing matrix</a>
+    <a href="/calculators/claude-opus-4-vs-sonnet-4-roi.html">Opus 4 vs Sonnet 4 ROI</a>
+    <a href="/calculators/openai-o3-mini-vs-deepseek-r1-cost.html">o3-mini vs DeepSeek R1</a>
+    <a href="/calculators/gpu-spot-vs-reserved-breakeven.html">GPU spot vs reserved</a>
+    <a href="/calculators/agent-tool-call-budget-calculator.html">Agent tool budget</a>
+    <a href="/calculators/enterprise-llm-gateway-savings.html">LLM gateway savings</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/research/">Research</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const MODELS = [
+    { id: 'claude-4-sonnet', name: 'Claude 4 Sonnet', provider: 'Anthropic', inRate: 3.00, outRate: 15.00, cacheDisc: 0.90, tps: 78, ctxK: 200, ctxLabel: '200K', tags: ['proprietary'] },
+    { id: 'claude-4-opus', name: 'Claude 4 Opus', provider: 'Anthropic', inRate: 15.00, outRate: 75.00, cacheDisc: 0.90, tps: 42, ctxK: 200, ctxLabel: '200K', tags: ['proprietary', 'reasoning'] },
+    { id: 'gpt-5', name: 'GPT-5', provider: 'OpenAI', inRate: 5.00, outRate: 20.00, cacheDisc: 0.50, tps: 85, ctxK: 256, ctxLabel: '256K', tags: ['proprietary', 'reasoning'] },
+    { id: 'openai-o3-mini', name: 'OpenAI o3-mini', provider: 'OpenAI', inRate: 1.10, outRate: 4.40, cacheDisc: 0.50, tps: 145, ctxK: 200, ctxLabel: '200K', tags: ['proprietary', 'reasoning'] },
+    { id: 'gemini-2-5-pro', name: 'Gemini 2.5 Pro', provider: 'Google', inRate: 1.25, outRate: 10.00, cacheDisc: 0.75, tps: 110, ctxK: 1000, ctxLabel: '1M', tags: ['proprietary', 'reasoning', 'longctx'] },
+    { id: 'gemini-2-5-flash', name: 'Gemini 2.5 Flash', provider: 'Google', inRate: 0.15, outRate: 0.60, cacheDisc: 0.75, tps: 215, ctxK: 1000, ctxLabel: '1M', tags: ['proprietary', 'longctx'] },
+    { id: 'deepseek-r1', name: 'DeepSeek R1', provider: 'DeepSeek', inRate: 0.55, outRate: 2.19, cacheDisc: 0.75, tps: 52, ctxK: 128, ctxLabel: '128K', tags: ['open', 'reasoning'] },
+    { id: 'deepseek-v3', name: 'DeepSeek V3', provider: 'DeepSeek', inRate: 0.27, outRate: 1.10, cacheDisc: 0.75, tps: 72, ctxK: 128, ctxLabel: '128K', tags: ['open'] },
+    { id: 'llama-4-maverick', name: 'Llama 4 Maverick', provider: 'Meta API', inRate: 0.22, outRate: 0.88, cacheDisc: 0.50, tps: 160, ctxK: 1000, ctxLabel: '1M', tags: ['open', 'longctx'] },
+    { id: 'qwen-3-72b', name: 'Qwen 3 72B', provider: 'Alibaba API', inRate: 0.35, outRate: 1.20, cacheDisc: 0.50, tps: 125, ctxK: 128, ctxLabel: '128K', tags: ['open'] }
+  ];
+
+  let activeFilter = 'all';
+  let activeSort = 'monthly-asc';
+  let lastRows = [];
+  let lastInputs = { inM: 50, outM: 15, cachePct: 50 };
+
+  function fmtUsd(val) {
+    if (val < 100) return '$' + val.toFixed(2);
+    return '$' + Math.round(val).toLocaleString();
+  }
+
+  function calcMonthly(m, inM, outM, cacheRate) {
+    const uncachedIn = inM * (1 - cacheRate) * m.inRate;
+    const cachedIn = inM * cacheRate * m.inRate * (1 - m.cacheDisc);
+    const outCost = outM * m.outRate;
+    return uncachedIn + cachedIn + outCost;
+  }
+
+  function render() {
+    const inM = +$('inVol').value;
+    const outM = +$('outVol').value;
+    const cachePct = +$('cacheHit').value;
+    const cacheRate = cachePct / 100;
+    lastInputs = { inM, outM, cachePct };
+
+    $('inVolVal').textContent = inM + 'M/mo';
+    $('outVolVal').textContent = outM + 'M/mo';
+    $('cacheHitVal').textContent = cachePct + '%';
+
+    const enriched = MODELS.map(m => ({
+      ...m,
+      monthlyUsd: calcMonthly(m, inM, outM, cacheRate)
+    }));
+
+    const filtered = activeFilter === 'all'
+      ? enriched
+      : enriched.filter(m => m.tags.includes(activeFilter));
+
+    const sorted = filtered.slice().sort((a, b) => {
+      if (activeSort === 'monthly-asc') return a.monthlyUsd - b.monthlyUsd;
+      if (activeSort === 'monthly-desc') return b.monthlyUsd - a.monthlyUsd;
+      if (activeSort === 'tps-desc') return b.tps - a.tps;
+      if (activeSort === 'in-asc') return a.inRate - b.inRate;
+      if (activeSort === 'out-asc') return a.outRate - b.outRate;
+      if (activeSort === 'ctx-desc') return b.ctxK - a.ctxK || a.monthlyUsd - b.monthlyUsd;
+      if (activeSort === 'name-asc') return a.name.localeCompare(b.name);
+      return a.monthlyUsd - b.monthlyUsd;
+    });
+
+    lastRows = sorted;
+
+    const allByCost = enriched.slice().sort((a, b) => a.monthlyUsd - b.monthlyUsd);
+    const cheapest = allByCost[0];
+    const priciest = allByCost[allByCost.length - 1];
+    const sonnet = enriched.find(m => m.id === 'claude-4-sonnet');
+    const fastest = enriched.slice().sort((a, b) => b.tps - a.tps)[0];
+    const spread = priciest.monthlyUsd - cheapest.monthlyUsd;
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">Lowest Monthly Bill</div><div class="kpi__val">${fmtUsd(cheapest.monthlyUsd)}/mo</div><div class="kpi__sub">${cheapest.name} at ${inM}M in + ${outM}M out</div></div>
+      <div class="kpi"><div class="kpi__label">Claude 4 Sonnet</div><div class="kpi__val">${fmtUsd(sonnet.monthlyUsd)}/mo</div><div class="kpi__sub">With ${cachePct}% cache hit (90% read discount)</div></div>
+      <div class="kpi kpi--warn"><div class="kpi__label">Highest vs Lowest Spread</div><div class="kpi__val">${fmtUsd(spread)}/mo</div><div class="kpi__sub">${priciest.name} (${fmtUsd(priciest.monthlyUsd)}) vs ${cheapest.name}</div></div>
+      <div class="kpi"><div class="kpi__label">Peak Decode Speed</div><div class="kpi__val">${fastest.tps} tok/s</div><div class="kpi__sub">${fastest.name} (${fastest.ctxLabel} context)</div></div>
+    `;
+
+    $('verdict').textContent = `At ${inM}M input and ${outM}M output tokens with ${cachePct}% cache hits, ${cheapest.name} costs ${fmtUsd(cheapest.monthlyUsd)}/mo while ${priciest.name} reaches ${fmtUsd(priciest.monthlyUsd)}/mo. Routing 80% of requests to ${cheapest.name} and 20% to Claude 4 Sonnet lands at ${fmtUsd(cheapest.monthlyUsd * 0.8 + sonnet.monthlyUsd * 0.2)}/mo.`;
+
+    const minVisible = sorted.length ? Math.min(...sorted.map(r => r.monthlyUsd)) : 0;
+    $('rows').innerHTML = sorted.map(r => {
+      const best = r.monthlyUsd === minVisible;
+      return `<tr${best ? ' class="tt"' : ''}><td>${r.name}</td><td>${r.provider}</td><td class="num">$${r.inRate.toFixed(2)}</td><td class="num">$${r.outRate.toFixed(2)}</td><td class="num">${r.tps}</td><td class="num">${r.ctxLabel}</td><td class="num">${fmtUsd(r.monthlyUsd)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s21EchoBadge');
+    if (badge) {
+      badge.textContent = `${inM}M in + ${outM}M out spans ${fmtUsd(cheapest.monthlyUsd)}/mo (${cheapest.name}) to ${fmtUsd(priciest.monthlyUsd)}/mo (${priciest.name})`;
+    }
+  }
+
+  ['inVol', 'outVol', 'cacheHit'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  $('sortBy').addEventListener('change', function(){
+    activeSort = this.value;
+    render();
+  });
+
+  document.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.addEventListener('click', function(){
+      activeFilter = this.getAttribute('data-filter');
+      document.querySelectorAll('.filter-pill').forEach(b => b.setAttribute('aria-pressed', String(b === this)));
+      render();
+    });
+  });
+
+  document.querySelectorAll('thead th.sortable').forEach(th => {
+    th.addEventListener('click', function(){
+      activeSort = this.getAttribute('data-sort');
+      const sel = $('sortBy');
+      if (sel && Array.from(sel.options).some(o => o.value === activeSort)) sel.value = activeSort;
+      render();
+    });
+  });
+
+  render();
+
+  function buildCsv() {
+    const lines = [
+      'model,provider,input_usd_per_1m,output_usd_per_1m,cache_discount_pct,decode_tok_s,context_window,monthly_input_m,monthly_output_m,cache_hit_pct,monthly_bill_usd'
+    ];
+    const cacheRate = lastInputs.cachePct / 100;
+    MODELS.forEach(m => {
+      const bill = calcMonthly(m, lastInputs.inM, lastInputs.outM, cacheRate);
+      lines.push([
+        m.name,
+        m.provider,
+        m.inRate.toFixed(2),
+        m.outRate.toFixed(2),
+        Math.round(m.cacheDisc * 100),
+        m.tps,
+        m.ctxLabel,
+        lastInputs.inM,
+        lastInputs.outM,
+        lastInputs.cachePct,
+        bill.toFixed(2)
+      ].join(','));
+    });
+    return lines.join('\n');
+  }
+
+  const sampleBtn = $('s21SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildCsv();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-llm-api-pricing-2026.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s21ProofBanner');
+      if (b) {
+        b.textContent = `Downloaded ml0x-llm-api-pricing-2026.csv (${lastInputs.inM}M in, ${lastInputs.outM}M out, ${lastInputs.cachePct}% cache). Get the full $29 Claude Code Workflow Pack below`;
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>
