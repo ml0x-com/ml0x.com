@@ -304,6 +304,19 @@ var MR_CONSENT_MODE = 'basic'; // 'basic' | 'advanced'
   var AFTER_PURCHASE = /^\/(welcome|membership-help|withdraw)(\/|$)/;
   var HOME = location.pathname === '/' || location.pathname === '/index.html';
 
+  function parseCampaign(url) {
+    var m = /[?&]client_reference_id=([^&#]*)/i.exec(url || '');
+    if (!m) return '';
+    try { return clip(decodeURIComponent(m[1])); } catch (err) { return clip(m[1]); }
+  }
+  function parsePrice(el, plan) {
+    var dp = Number(el.getAttribute('data-price'));
+    if (dp > 0) return dp;
+    var m = /\$\s*(\d+(?:\.\d{1,2})?)/.exec(el.textContent || '');
+    if (m) return Number(m[1]);
+    return VALUE[plan] || 0;
+  }
+
   function onClick(e) {
     var t = e.target;
     if (t && t.nodeType !== 1) t = t.parentElement;
@@ -317,7 +330,17 @@ var MR_CONSENT_MODE = 'basic'; // 'basic' | 'advanced'
       track(faq ? 'faq_open' : 'details_open', { question: clip(sum.textContent), placement: placement(det) });
       return;
     }
-    var a = t.closest('a[href],button,[data-mr-checkout]');
+    var sb = t.closest('[id$="SampleBtn"],[data-sample-btn]');
+    if (sb && !sb.hasAttribute('data-checkout')) {
+      track('free_sample_download', {
+        page_path: location.pathname,
+        button_id: clip(sb.id || sb.getAttribute('data-sample-btn') || ''),
+        placement: placement(sb),
+        site: 'ml0x.com'
+      });
+      return;
+    }
+    var a = t.closest('a[href],button,[data-mr-checkout],[data-checkout]');
     if (!a) return;
     var href = a.tagName === 'A' ? a.href : '';
     var sc = href && a.closest('[data-support-cta]');
@@ -356,16 +379,41 @@ var MR_CONSENT_MODE = 'basic'; // 'basic' | 'advanced'
       track('nav_click', held[held.length - 1].p);
       return;
     }
-    if (STRIPE.test(href) || a.hasAttribute('data-mr-checkout')) {
-      var it = itemFor(href), plan = it ? it.item_id : planOf(a, href), cp = { plan: plan, currency: 'USD', placement: placement(a), cta_id: clip(a.getAttribute('data-cta') || '') };
-      if (it) { cp.value = it.price; cp.items = [ext(it, { quantity: 1 })]; cp.site = 'ml0x.com'; cp.product = it.item_name; cp.price = it.price; } else { // sprint-20261116-direct: unknown links still send site, product, price, value, items
-        cp.site = 'ml0x.com'; cp.product = clip(a.getAttribute('data-product') || plan);
-        var pr = Number(a.getAttribute('data-price')) || VALUE[plan] || 0;
-        if (pr) { cp.price = pr; cp.value = pr; cp.items = [{ item_id: cp.product, item_name: cp.product, price: pr, quantity: 1 }]; }
+    var hasDataCheckout = a.hasAttribute('data-checkout');
+    var checkoutHref = hasDataCheckout ? (a.getAttribute('data-checkout') || '') : href;
+    if (hasDataCheckout || STRIPE.test(href) || a.hasAttribute('data-mr-checkout')) {
+      if (hasDataCheckout && e.isTrusted !== true) return;
+      var it = itemFor(checkoutHref), plan = it ? it.item_id : planOf(a, checkoutHref);
+      var campaign = parseCampaign(checkoutHref);
+      var cp = {
+        plan: plan,
+        currency: 'USD',
+        placement: placement(a),
+        cta_id: clip(a.getAttribute('data-cta') || ''),
+        page_path: location.pathname
+      };
+      if (campaign) cp.campaign = campaign;
+      if (it) {
+        cp.value = it.price;
+        cp.item_name = it.item_name;
+        cp.items = [ext(it, { quantity: 1 })];
+        cp.site = 'ml0x.com';
+        cp.product = it.item_name;
+        cp.price = it.price;
+      } else {
+        cp.site = 'ml0x.com';
+        cp.product = clip(a.getAttribute('data-product') || plan);
+        cp.item_name = cp.product;
+        var pr = parsePrice(a, plan);
+        if (pr) {
+          cp.price = pr;
+          cp.value = pr;
+          cp.items = [{ item_id: cp.product, item_name: cp.item_name, price: pr, quantity: 1 }];
+        }
       }
       track('cta_click', { cta_id: cp.cta_id, cta_target: 'stripe', placement: cp.placement, page_path: location.pathname, link_text: clip(a.textContent) });
-      // Same-tab click: hold the navigation until gtag confirms begin_checkout (max 1.2 s), so a click right after Accept is not lost.
-      if (booted && plain && a.tagName === 'A' && !e.defaultPrevented && (!a.target || a.target === '_self')) {
+      // Same-tab direct Stripe links hold navigation until gtag confirms begin_checkout (max 1.2 s).
+      if (!hasDataCheckout && booted && plain && a.tagName === 'A' && !e.defaultPrevented && (!a.target || a.target === '_self')) {
         e.preventDefault();
         var gone = false, to = a.href, go = function () { if (!gone) { gone = true; location.href = to; } };
         cp.event_callback = go; cp.event_timeout = 1000;
