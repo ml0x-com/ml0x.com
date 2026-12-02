@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E2B vs Modal vs Daytona sandbox benchmark calculator | ml0x</title>
+<meta name="description" content="Compare cold-start latency, idle timeout waste, and monthly bills across E2B, Modal Sandboxes, Daytona, and AWS Fargate for AI coding agents.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="E2B vs Modal vs Daytona sandbox benchmark calculator">
+<meta property="og:description" content="Compare cold-start latency, idle timeout waste, and monthly bills across E2B, Modal Sandboxes, Daytona, and AWS Fargate for AI coding agents.">
+<meta property="og:url" content="https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="E2B vs Modal vs Daytona sandbox benchmark calculator">
+<meta name="twitter:description" content="Compare cold-start latency, idle timeout waste, and monthly bills across E2B, Modal Sandboxes, Daytona, and AWS Fargate for AI coding agents.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "E2B vs Modal vs Daytona sandbox benchmark calculator", "url": "https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html", "description": "Compare cold-start latency, idle timeout waste, and monthly bills across E2B, Modal Sandboxes, Daytona, and AWS Fargate for AI coding agents.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which cloud sandbox has the fastest cold start in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Daytona warm pools and E2B Firecracker snapshots boot in 90ms to 200ms, while Modal Sandboxes average around 400ms to 600ms and Fargate takes 15 to 25 seconds."}}, {"@type": "Question", "name": "Why is AWS Fargate cheaper per second but worse for interactive agents?", "acceptedAnswer": {"@type": "Answer", "text": "Fargate charges low raw compute rates, yet its 1-minute minimum billing floor and 18-second cold boot hurt UX on short agent tasks."}}, {"@type": "Question", "name": "How much does tightening idle timeout from 180s to 30s save?", "acceptedAnswer": {"@type": "Answer", "text": "On 2-minute active tasks, cutting idle tail from 180 seconds to 30 seconds lowers compute bills by 50% immediately with zero quality loss."}}, {"@type": "Question", "name": "Does Modal charge for GPU inside Sandboxes?", "acceptedAnswer": {"@type": "Answer", "text": "This benchmark models CPU-only sandboxes (2 GiB RAM per vCPU). Attaching an L4 or A10G GPU in Modal adds per-second GPU fees on top of CPU billing."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "E2B vs Modal vs Daytona sandbox benchmark calculator", "item": "https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>E2B vs Modal vs Daytona sandbox benchmark calculator</span></nav>
+  <h1>E2B vs Modal vs Daytona sandbox benchmark calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s23-e2b-vs-modal-vs-daytona-sandbox" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Sandbox speed and idle timeout policy matter as much as raw per-second pricing. Dial in your daily tasks, active runtime, idle tail minutes, and container size to see how E2B, Modal, Daytona, and Fargate stack up.</p>
+
+  <section id="calculator">
+    <h2>Interactive cloud sandbox latency and cost benchmark</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="tasks">Daily agent tasks <span class="val-pill" id="tasksVal">1500 tasks</span></label><input id="tasks" type="range" min="100" max="15000" step="100" value="1500"></div>
+        <div class="field"><label for="activeSec">Active compute per task <span class="val-pill" id="activeSecVal">120 sec</span></label><input id="activeSec" type="range" min="20" max="600" step="10" value="120"></div>
+        <div class="field"><label for="idleSec">Idle tail before shutdown <span class="val-pill" id="idleSecVal">180 sec</span></label><input id="idleSec" type="range" min="0" max="600" step="15" value="180"></div>
+        <div class="field"><label for="vcpus">vCPU size per sandbox <span class="val-pill" id="vcpusVal">2 vCPU</span></label><input id="vcpus" type="range" min="1" max="8" step="1" value="2"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sandbox provider</th>
+              <th class="num">Cold start</th>
+              <th class="num">Idle waste USD</th>
+              <th class="num">Per task</th>
+              <th class="num">Monthly USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint23-ml0x-primary" data-mr-placement="s23_calc_e2b-vs-modal-vs-daytona-sandbox" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s23EchoBadge" aria-live="polite">Calculated results ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">Fast sandboxes lose their advantage when coding agents stall on bloated prompts or unguarded shell commands. Pair your sandbox choice with the $29 Claude Code Workflow Pack to keep agent runs fast and bounded.</p>
+      <p class="s13-who">Built for agent infrastructure teams choosing between Firecracker microVMs, serverless containers, and cloud dev workspaces.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint23-diff-table">
+        <p class="s19-diff-title">Free sandbox benchmark CSV vs full $29 pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>5-row live benchmark export</td><td>Included (.csv)</td><td><strong>Included + production routing rules</strong></td></tr>
+          <tr><td>Per-session dollar cap</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Cache-stable repo rules</td><td>Manual setup</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Shell and file guardrails</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Verified hook test suite</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as Zovo - Autom8 LLC - online tools</p>
+      <div class="s19-sample-wrap" data-cro="sprint23-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s23SampleBtn" data-sample-btn="ml0x-e2b-modal-daytona-benchmark.csv" data-sample-download="ml0x-e2b-modal-daytona-benchmark.csv">&#8595; Download E2B vs Modal vs Daytona CSV (.csv, live values)</button>
+        <div class="s19-proof-banner" id="s23ProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-e2b-modal-daytona-benchmark.csv with your live inputs. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s23PrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s23_ml0x_e2b-vs-modal-vs-daytona-sandbox" data-cta="s23_buy_e2b-vs-modal-vs-daytona-sandbox">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># .claude/hooks/cost_guard.py (excerpt from $29 Claude Code Pack)
+export CLAUDE_MAX_USD=6.00
+export SANDBOX_IDLE_SHUTDOWN_SEC=120
+python3 .claude/hooks/cost_guard.py --check-spend
+# enforces per-task dollar caps across sandboxed runs</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>Practical levers to lower your monthly spend</h2>
+    <div class="playbook">
+      <ol>
+        <li>Measure idle tail seconds separately from active command execution. In multi-turn coding agents, sandboxes often sit idle while waiting for slow reasoning models to emit the next patch.</li>
+        <li>Avoid AWS Fargate for interactive user-facing coding agents where 15 to 25 second cold starts break flow. Reserve Fargate for async overnight batch evaluations.</li>
+        <li>Use E2B or Daytona snapshot resume when your agent touches the same repository across multiple turns. Snapshot resume cuts cold starts under 200ms without paying for 24/7 idle VMs.</li>
+        <li>Enforce a 30-second auto-pause hook after every final test pass so completed agent runs never sit burning vCPU credits.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Which cloud sandbox has the fastest cold start in 2026?</h3><p>Daytona warm pools and E2B Firecracker snapshots boot in 90ms to 200ms, while Modal Sandboxes average around 400ms to 600ms and Fargate takes 15 to 25 seconds.</p></div>
+    <div class="faq-item"><h3>Why is AWS Fargate cheaper per second but worse for interactive agents?</h3><p>Fargate charges low raw compute rates, yet its 1-minute minimum billing floor and 18-second cold boot hurt UX on short agent tasks.</p></div>
+    <div class="faq-item"><h3>How much does tightening idle timeout from 180s to 30s save?</h3><p>On 2-minute active tasks, cutting idle tail from 180 seconds to 30 seconds lowers compute bills by 50% immediately with zero quality loss.</p></div>
+    <div class="faq-item"><h3>Does Modal charge for GPU inside Sandboxes?</h3><p>This benchmark models CPU-only sandboxes (2 GiB RAM per vCPU). Attaching an L4 or A10G GPU in Modal adds per-second GPU fees on top of CPU billing.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint23-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Cap runaway agent spend before your next billing cycle</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands for $29 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as Zovo - Autom8 LLC - online tools</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s23PostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s23_ml0x_e2b-vs-modal-vs-daytona-sandbox" data-cta="s23_post_e2b-vs-modal-vs-daytona-sandbox">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related 2026 LLM, GPU, and sandbox calculators</h2>
+    <ul>
+      <li><a href="/calculators/e2b-sandbox-cost-calculator.html">E2B cloud sandbox cost calculator</a>. Break down vCPU-second and RAM-second pricing for E2B workloads.</li>
+      <li><a href="/calculators/claude-code-e2b-cloud-agent-cost.html">Claude Code plus E2B cloud agent cost</a>. Add Anthropic API token spend onto your cloud sandbox runtime.</li>
+      <li><a href="/calculators/ai-agent-sandbox-concurrency-sizer.html">AI agent sandbox concurrency sizer</a>. Calculate peak parallel VMs and snapshot storage overhead.</li>
+      <li><a href="/calculators/computer-use-agent-cost-calculator.html">Computer use vision agent cost</a>. Model desktop sandbox fees plus screenshot token bills.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser. Models 2 GiB RAM per vCPU, 30 days/mo, and typical 2026 cold-start medians.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s23-e2b-vs-modal-vs-daytona-sandbox" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/e2b-sandbox-cost-calculator.html">E2B sandbox cost</a>
+    <a href="/calculators/claude-code-e2b-cloud-agent-cost.html">Claude Code + E2B</a>
+    <a href="/calculators/gb200-nvl72-vs-h200-inference-cost.html">GB200 vs H200</a>
+    <a href="/calculators/sglang-radix-cache-savings-calc.html">SGLang RadixAttention</a>
+    <a href="/calculators/reasoning-token-budget-calculator.html">Reasoning tokens</a>
+    <a href="/calculators/claude-code-hook-savings-calculator.html">Guard hook ROI</a>
+    <a href="/calculators/claude-code-subagent-swarm-cost.html">Agent swarm cost</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastState = null;
+
+  function fmtUsd(v) {
+    if (v < 100) return '$' + v.toFixed(2);
+    return '$' + Math.round(v).toLocaleString();
+  }
+
+  function render() {
+    const tasks = +$('tasks').value;
+    const activeSec = +$('activeSec').value;
+    const idleSec = +$('idleSec').value;
+    const vcpus = +$('vcpus').value;
+
+    $('tasksVal').textContent = tasks.toLocaleString() + ' tasks';
+    $('activeSecVal').textContent = activeSec + ' sec';
+    $('idleSecVal').textContent = idleSec + ' sec';
+    $('vcpusVal').textContent = vcpus + ' vCPU';
+
+    const mTasks = tasks * 30;
+    const ram = vcpus * 2;
+    const totalSec = activeSec + idleSec;
+
+    const e2bRate = vcpus * 0.000014 + ram * 0.0000045;
+    const modalRate = vcpus * 0.0000131 + ram * 0.00000222;
+    const daytonaRate = vcpus * 0.000012 + ram * 0.0000038;
+    const fargateRate = vcpus * 0.00001124 + ram * 0.00000123;
+
+    const rows = [
+      { name: 'E2B Firecracker (150ms cold)', cold: '150 ms', waste: mTasks * idleSec * e2bRate, total: 150 + mTasks * totalSec * e2bRate },
+      { name: 'Modal Sandboxes (450ms cold)', cold: '450 ms', waste: mTasks * idleSec * modalRate, total: 30 + mTasks * totalSec * modalRate },
+      { name: 'Daytona Workspaces (90ms warm)', cold: '90 ms', waste: mTasks * idleSec * daytonaRate, total: 99 + mTasks * totalSec * daytonaRate },
+      { name: 'AWS Fargate Spot (18s cold)', cold: '18,000 ms', waste: mTasks * Math.max(idleSec, 60) * fargateRate, total: mTasks * (activeSec + Math.max(idleSec, 60)) * fargateRate },
+      { name: 'E2B Strict 30s Idle Cap', cold: '150 ms', waste: mTasks * Math.min(idleSec, 30) * e2bRate, total: 150 + mTasks * (activeSec + Math.min(idleSec, 30)) * e2bRate }
+    ];
+
+    const cheapest = rows.slice().sort((a, b) => a.total - b.total)[0];
+    const highest = rows.slice().sort((a, b) => b.total - a.total)[0];
+    const savings = highest.total - cheapest.total;
+    const idlePct = Math.round((idleSec / Math.max(1, totalSec)) * 100);
+    lastState = { tasks, activeSec, idleSec, vcpus, mTasks, rows, cheapest, savings };
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">Lowest Monthly Spend</div><div class="kpi__val">${fmtUsd(cheapest.total)}/mo</div><div class="kpi__sub">${cheapest.name}</div></div>
+      <div class="kpi ${idlePct > 40 ? 'kpi--warn' : ''}"><div class="kpi__label">Idle Time Share</div><div class="kpi__val">${idlePct}%</div><div class="kpi__sub">${idleSec}s idle vs ${activeSec}s active</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Annual Savings vs Peak</div><div class="kpi__val">${fmtUsd(savings * 12)}/yr</div><div class="kpi__sub">Saved vs ${highest.name}</div></div>
+      <div class="kpi"><div class="kpi__label">Monthly Runs</div><div class="kpi__val">${(mTasks / 1000).toFixed(1)}K</div><div class="kpi__sub">${vcpus} vCPU and ${ram} GiB RAM</div></div>
+    `;
+
+    $('verdict').textContent = `With ${tasks.toLocaleString()} daily tasks (${activeSec}s active and ${idleSec}s idle), ${idlePct}% of your sandbox bill goes to idle wait time. ${cheapest.name} is lowest at ${fmtUsd(cheapest.total)}/mo, saving ${fmtUsd(savings * 12)}/yr versus ${highest.name}.`;
+
+    const minTotal = Math.min(...rows.map(r => r.total));
+    $('rows').innerHTML = rows.map(r => {
+      const cls = r.total === minTotal ? ' class="tt"' : '';
+      return `<tr${cls}><td>${r.name}</td><td class="num">${r.cold}</td><td class="num">${fmtUsd(r.waste)}</td><td class="num">$${(r.total / mTasks).toFixed(4)}</td><td class="num">${fmtUsd(r.total)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s23EchoBadge');
+    if (badge) badge.textContent = `${tasks.toLocaleString()} tasks/day (${idlePct}% idle) lands lowest at ${fmtUsd(cheapest.total)}/mo via ${cheapest.name}`;
+  }
+
+  function buildSample() {
+    const s = lastState;
+    const lines = ['provider,daily_tasks,active_sec,idle_sec,vcpus,cold_start,idle_waste_usd,per_task_usd,monthly_total_usd'];
+    s.rows.forEach(r => {
+      lines.push(`"${r.name}",${s.tasks},${s.activeSec},${s.idleSec},${s.vcpus},"${r.cold}",${r.waste.toFixed(2)},${(r.total / s.mTasks).toFixed(5)},${r.total.toFixed(2)}`);
+    });
+    return lines.join('\n');
+  }
+
+  function proofText() {
+    return `Downloaded ml0x-e2b-modal-daytona-benchmark.csv (${lastState.tasks} tasks/day). Get the full $29 Claude Code Workflow Pack below`;
+  }
+
+  ['tasks', 'activeSec', 'idleSec', 'vcpus'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+
+  const sampleBtn = $('s23SampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildSample();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-e2b-modal-daytona-benchmark.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s23ProofBanner');
+      if (b) {
+        b.textContent = proofText();
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

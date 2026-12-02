@@ -10,9 +10,26 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (118 Free Browser Tools, 119 Directory URLs)
+## Interactive AI Engineering, LLM & GPU Calculators (133 Free Browser Tools, 134 Directory URLs)
 
 - [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### 2026 LLM, GPU, Claude Code, and E2B Cloud Sandbox Calculators (Sprint 23)
+- [E2B cloud sandbox cost calculator 2026](https://ml0x.com/calculators/e2b-sandbox-cost-calculator.html) Calculate monthly E2B microVM compute bills from vCPU seconds and RAM GiB seconds, and compare them with Modal, Daytona, and self-hosted Firecracker.
+- [E2B vs Modal vs Daytona sandbox benchmark calculator](https://ml0x.com/calculators/e2b-vs-modal-vs-daytona-sandbox.html) Compare cold-start latency, idle timeout waste, and monthly bills across E2B, Modal Sandboxes, Daytona, and AWS Fargate for AI coding agents.
+- [Claude Code plus E2B cloud agent cost calculator](https://ml0x.com/calculators/claude-code-e2b-cloud-agent-cost.html) Calculate total per-task and monthly cost for autonomous Claude Code agents running inside E2B cloud sandboxes across Sonnet 4, Opus 4, and Haiku 4.5.
+- [Claude Code parallel git worktree cost calculator](https://ml0x.com/calculators/claude-code-worktree-parallel-cost.html) Estimate hourly and monthly token burn when running 2 to 16 parallel Claude Code git worktree agents, including prompt cache sharing vs cold starts.
+- [Claude Code guard hook savings calculator](https://ml0x.com/calculators/claude-code-hook-savings-calculator.html) Calculate monthly dollar savings and payback period from adding exit-2 cost caps, bash loop guards, and auto-compaction hooks to Claude Code.
+- [Claude Code GitHub Actions PR review cost calculator](https://ml0x.com/calculators/claude-code-github-actions-cost.html) Calculate monthly token spend and GitHub Actions runner minutes for automated Claude Code PR reviews and issue triage across 50 to 5,000 monthly PRs.
+- [GB200 NVL72 vs H200 inference cost calculator](https://ml0x.com/calculators/gb200-nvl72-vs-h200-inference-cost.html) Compare rack-scale NVIDIA GB200 NVL72 against 8x H200 and 8x H100 clusters on cost per million tokens, throughput, and monthly cloud spend.
+- [NVIDIA B300 vs B200 GPU TCO calculator](https://ml0x.com/calculators/b300-vs-b200-gpu-tco-calculator.html) Compare 3-year total cost of ownership vs cloud rental for 8x NVIDIA B300 288GB, B200 192GB, and H200 141GB servers including power and colocation.
+- [SGLang RadixAttention prefix cache savings calculator](https://ml0x.com/calculators/sglang-radix-cache-savings-calc.html) Calculate prefill FLOP reduction, TTFT speedup, and monthly GPU savings from SGLang RadixAttention automatic KV-cache prefix reuse on agent workloads.
+- [Reasoning model thinking token budget calculator](https://ml0x.com/calculators/reasoning-token-budget-calculator.html) Model hidden chain-of-thought thinking token multipliers and monthly API costs across Claude 4 Extended Thinking, OpenAI o3, GPT-5 Reasoning, and DeepSeek R1.
+- [Computer use vision agent cost calculator](https://ml0x.com/calculators/computer-use-agent-cost-calculator.html) Calculate monthly screenshot token bills and E2B desktop sandbox fees for browser and OS computer-use agents across 100 to 50,000 monthly runs.
+- [LLM TTFT and TPOT latency SLA calculator](https://ml0x.com/calculators/llm-ttft-and-tpot-sla-calculator.html) Calculate time-to-first-token (TTFT), time-per-output-token (TPOT), and total streaming latency across H100, H200, B200, and cloud APIs.
+- [vLLM KV cache and VRAM fragmentation calculator](https://ml0x.com/calculators/cuda-vram-fragmentation-overhead.html) Calculate exact GPU VRAM headroom for model weights, PagedAttention KV blocks, CUDA graph capture, and activation buffers on 24GB to 192GB GPUs.
+- [AI agent sandbox concurrency and egress calculator](https://ml0x.com/calculators/ai-agent-sandbox-concurrency-sizer.html) Size peak concurrent microVMs, snapshot storage, and network egress costs for production code-execution agents across E2B, Modal, and Kubernetes.
+- [Claude Code multi-agent swarm cost calculator](https://ml0x.com/calculators/claude-code-subagent-swarm-cost.html) Calculate token multiplication and monthly spend for coordinator plus worker Claude Code swarms across 2 to 12 parallel subagents and mixed models.
 
 ### 2026 AI Coding and Inference Benchmark Calculators (Sprint 22 Wave 2)
 - [Cursor vs Claude Code team ROI calculator 2026](https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html) Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.
