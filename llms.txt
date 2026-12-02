@@ -10,9 +10,21 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (108 Free Browser Tools, 109 Directory URLs)
+## Interactive AI Engineering, LLM & GPU Calculators (118 Free Browser Tools, 119 Directory URLs)
 
 - [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### 2026 AI Coding and Inference Benchmark Calculators (Sprint 22 Wave 2)
+- [Cursor vs Claude Code team ROI calculator 2026](https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html) Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.
+- [Claude 4 Sonnet vs GPT-5 coding cost calculator](https://ml0x.com/calculators/claude-4-sonnet-vs-gpt-5-coding.html) Compare monthly coding API bills between Claude 4 Sonnet, GPT-5, GPT-5 Mini, and Claude 4 Opus across daily requests, token ratios, and cache hit rates.
+- [LLM Batch API 50 percent savings calculator](https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html) Calculate exact monthly and annual savings from shifting 20% to 100% of offline LLM workloads to 50% off Batch APIs across Claude 4, GPT-5, and Gemini 2.5.
+- [vLLM FP8 vs BF16 throughput calculator](https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html) Compare vLLM FP8 against BF16 serving on 80GB H100 GPUs across model parameters, context length, concurrency, and cost per million output tokens.
+- [Ollama Mac Studio vs cloud GPU cost calculator](https://ml0x.com/calculators/ollama-mac-studio-vs-cloud-gpu.html) Compare total monthly ownership cost of running Ollama on a unified-memory Mac Studio against rented cloud GPUs and frontier coding APIs.
+- [Anthropic prompt cache write vs read ROI calculator](https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html) Calculate exact break-even calls per 5-minute or 1-hour TTL window for Anthropic prompt caching write surcharges (1.25x and 2.0x) vs 0.1x cache reads.
+- [AI agent step budget and retry cap calculator](https://ml0x.com/calculators/ai-agent-step-budget-calculator.html) Model quadratic token growth across multi-step AI agent loops, calculate per-run dollar caps, and estimate monthly savings from context compaction and hard step limits.
+- [Embedding model cost comparison calculator 2026](https://ml0x.com/calculators/embedding-model-cost-comparison-2026.html) Compare monthly embedding bills across OpenAI text-embedding-3-small, text-embedding-3-large, Voyage 3.5, Cohere Embed v4, and self-hosted BGE-M3 on GPU.
+- [Vector database RAM and storage sizing calculator](https://ml0x.com/calculators/vector-db-ram-storage-calculator.html) Calculate exact HNSW RAM, NVMe storage, and monthly cloud cost across Float32, Int8 scalar quantization, Binary quantization, and DiskANN for 0.5M to 100M vectors.
+- [LLM eval dataset and judge cost estimator](https://ml0x.com/calculators/llm-eval-dataset-cost-estimator.html) Estimate monthly LLM evaluation and CI regression costs across test case counts, run frequency, target models, and LLM-as-a-judge tiers including 50% off Batch mode.
 
 ### 2026 LLM and GPU Production Calculators (Sprint 22)
 - [AI coding team seat and token budget calculator](https://ml0x.com/calculators/ai-coding-team-seat-budget.html) Model monthly AI coding spend across 5 to 250 developers by comparing seat licenses, API token overages, and Sonnet-first routing across 2026 tools.

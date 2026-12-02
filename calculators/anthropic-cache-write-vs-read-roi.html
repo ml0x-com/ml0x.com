@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anthropic prompt cache write vs read ROI calculator | ml0x</title>
+<meta name="description" content="Calculate exact break-even calls per 5-minute or 1-hour TTL window for Anthropic prompt caching write surcharges (1.25x and 2.0x) vs 0.1x cache reads.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anthropic prompt cache write vs read ROI calculator">
+<meta property="og:description" content="Calculate exact break-even calls per 5-minute or 1-hour TTL window for Anthropic prompt caching write surcharges (1.25x and 2.0x) vs 0.1x cache reads.">
+<meta property="og:url" content="https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Anthropic prompt cache write vs read ROI calculator">
+<meta name="twitter:description" content="Calculate exact break-even calls per 5-minute or 1-hour TTL window for Anthropic prompt caching write surcharges (1.25x and 2.0x) vs 0.1x cache reads.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Anthropic prompt cache write vs read ROI calculator", "url": "https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html", "description": "Calculate exact break-even calls per 5-minute or 1-hour TTL window for Anthropic prompt caching write surcharges (1.25x and 2.0x) vs 0.1x cache reads.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many calls does Anthropic 5-minute prompt caching need to break even?", "acceptedAnswer": {"@type": "Answer", "text": "Just 2 calls inside the 5-minute window. One write (1.25x) plus one read (0.10x) costs 1.35x base input, saving 32.5% compared with 2.0x uncached input."}}, {"@type": "Question", "name": "When is the 1-hour extended cache better than the 5-minute cache?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the 1-hour TTL (2.0x write, 0.10x read) whenever your gap between calls exceeds 5 minutes and you expect at least 3 calls per hour."}}, {"@type": "Question", "name": "Does a cache read refresh the 5-minute TTL timer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each qualifying cache hit resets the 5-minute expiration clock, letting active agent loops stay cached for hours on a single write."}}, {"@type": "Question", "name": "What is the minimum token length for Anthropic prompt caching?", "acceptedAnswer": {"@type": "Answer", "text": "Claude 4 Sonnet and Opus 4 require at least 1,024 tokens before a cache breakpoint (2,048 tokens on smaller Haiku models)."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Anthropic prompt cache write vs read ROI calculator", "item": "https://ml0x.com/calculators/anthropic-cache-write-vs-read-roi.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Anthropic prompt cache write vs read ROI calculator</span></nav>
+  <h1>Anthropic prompt cache write vs read ROI calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s22b-anthropic-cache-write-vs-read-roi" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Anthropic charges a 25% write surcharge on 5-minute ephemeral caches and a 100% surcharge on 1-hour extended caches, then drops reads by 90%. Slide your shared prefix size, calls per TTL window, monthly windows, and output tokens below to see when caching pays off.</p>
+
+  <section id="calculator">
+    <h2>Interactive Anthropic cache write vs read calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="prefixK">Shared cached prefix <span class="val-pill" id="prefixKVal">32K tok</span></label><input id="prefixK" type="range" min="4" max="150" step="2" value="32"></div>
+        <div class="field"><label for="callsWin">Calls per TTL window <span class="val-pill" id="callsWinVal">12 calls</span></label><input id="callsWin" type="range" min="1" max="80" step="1" value="12"></div>
+        <div class="field"><label for="windows">Monthly TTL windows <span class="val-pill" id="windowsVal">4,000 win</span></label><input id="windows" type="range" min="500" max="25000" step="500" value="4000"></div>
+        <div class="field"><label for="outK">Output tokens per call <span class="val-pill" id="outKVal">0.8K tok</span></label><input id="outK" type="range" min="0.2" max="4" step="0.2" value="0.8"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Caching strategy</th>
+              <th class="num">Cache writes</th>
+              <th class="num">Cache reads</th>
+              <th class="num">Output bill</th>
+              <th class="num">Monthly USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint22b-ml0x-primary" data-mr-placement="s22b_calc_anthropic-cache-write-vs-read-roi" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s22bEchoBadge" aria-live="polite">Calculated results ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">A single dynamic timestamp or shifting MCP tool list at the top of your system prompt invalidates the cache on every turn and forces 1.25x write surcharges. Use the cache-stable CLAUDE.md templates in the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for Anthropic API developers tuning 5-minute and 1-hour prompt cache TTLs on Claude 4 Sonnet and Opus 4.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint22b-diff-table">
+        <p class="s19-diff-title">Free Anthropic cache CSV vs full $29 pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>4-strategy cache ROI CSV</td><td>Included (.csv)</td><td><strong>Included + cache-stable templates</strong></td></tr>
+          <tr><td>Static prefix CLAUDE.md rules</td><td>Manual setup</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Runaway spend kill switch</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Repo and bash guard hooks</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Verified hook tests</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint22b-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s22bSampleBtn" data-sample-btn="ml0x-anthropic-cache-write-vs-read.csv" data-sample-download="ml0x-anthropic-cache-write-vs-read.csv">&#8595; Download Anthropic cache write vs read sheet (.csv, live values)</button>
+        <div class="s19-proof-banner" id="s22bProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-anthropic-cache-write-vs-read.csv with your live inputs. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s22bPrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_anthropic-cache-write-vs-read-roi" data-cta="s22b_buy_anthropic-cache-write-vs-read-roi">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># CLAUDE.md cache stability rule ($29 Claude Code Pack)
+export ANTHROPIC_CACHE_TTL=5m
+# Keep system prompt, tool schemas, and repo map byte-identical
+# Never inject current timestamp above the cache breakpoint</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to hit 85 percent or higher Anthropic cache efficiency</h2>
+    <div class="playbook">
+      <ol>
+        <li>Know the exact math. A 5-minute cache write (1.25x) breaks even after just 2 calls (1 write + 1 read costs 1.35x vs 2.0x uncached), while a 1-hour extended cache write (2.0x) breaks even at 3 calls.</li>
+        <li>Place static instructions, JSON tool schemas, and repository summaries before your cache_control breakpoint. Put user messages, git diffs, and timestamps strictly after the breakpoint.</li>
+        <li>Watch for silent cache misses caused by non-deterministic JSON key ordering in tool definitions. Sort tool schemas alphabetically before every API request.</li>
+        <li>Use the 1-hour extended TTL for interactive developer sessions where engineers pause 10 to 25 minutes between prompts to read code or run tests.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>How many calls does Anthropic 5-minute prompt caching need to break even?</h3><p>Just 2 calls inside the 5-minute window. One write (1.25x) plus one read (0.10x) costs 1.35x base input, saving 32.5% compared with 2.0x uncached input.</p></div>
+    <div class="faq-item"><h3>When is the 1-hour extended cache better than the 5-minute cache?</h3><p>Choose the 1-hour TTL (2.0x write, 0.10x read) whenever your gap between calls exceeds 5 minutes and you expect at least 3 calls per hour.</p></div>
+    <div class="faq-item"><h3>Does a cache read refresh the 5-minute TTL timer?</h3><p>Yes. Each qualifying cache hit resets the 5-minute expiration clock, letting active agent loops stay cached for hours on a single write.</p></div>
+    <div class="faq-item"><h3>What is the minimum token length for Anthropic prompt caching?</h3><p>Claude 4 Sonnet and Opus 4 require at least 1,024 tokens before a cache breakpoint (2,048 tokens on smaller Haiku models).</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint22b-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Keep your Claude 4 prompt prefixes cache-hit stable every run</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands for $29 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s22bPostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_anthropic-cache-write-vs-read-roi" data-cta="s22b_post_anthropic-cache-write-vs-read-roi">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI coding and inference calculators</h2>
+    <ul>
+      <li><a href="/calculators/llm-context-caching-roi-2026.html">LLM context caching ROI 2026</a>. Compare caching across Claude 4, GPT-5, Gemini, and DeepSeek.</li>
+      <li><a href="/calculators/claude-code-mcp-token-budget.html">Claude Code MCP token budget</a>. Measure tool schema bloat inside cached prefixes.</li>
+      <li><a href="/calculators/rag-vs-long-context-cost-2026.html">RAG vs long-context cost</a>. Check when cached long prompts beat vector databases.</li>
+      <li><a href="/calculators/ai-agent-step-budget-calculator.html">AI agent step budget calc</a>. Model multi-step token growth with cache hits.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser. Uses 2026 Anthropic published rates for Claude 4 Sonnet ($3.00 base, $3.75 5m write, $6.00 1h write, $0.30 read, $15.00 output) and Claude 4 Opus ($15/$18.75/$30/$1.50/$75).</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s22b-anthropic-cache-write-vs-read-roi" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/cursor-vs-claude-code-team-roi.html">Cursor vs Claude Code</a>
+    <a href="/calculators/claude-4-sonnet-vs-gpt-5-coding.html">Sonnet 4 vs GPT-5</a>
+    <a href="/calculators/llm-batch-api-50-percent-savings.html">Batch API 50% savings</a>
+    <a href="/calculators/vllm-fp8-vs-bf16-throughput-calc.html">vLLM FP8 vs BF16</a>
+    <a href="/calculators/ollama-mac-studio-vs-cloud-gpu.html">Ollama Mac Studio</a>
+    <a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache ROI</a>
+    <a href="/calculators/vector-db-ram-storage-calculator.html">Vector DB RAM calc</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastState = null;
+
+  function fmtUsd(v) {
+    if (v < 100) return '$' + v.toFixed(2);
+    return '$' + Math.round(v).toLocaleString();
+  }
+
+  function render() {
+    const prefixK = +$('prefixK').value;
+    const callsWin = +$('callsWin').value;
+    const windows = +$('windows').value;
+    const outK = +$('outK').value;
+
+    $('prefixKVal').textContent = prefixK + 'K tok';
+    $('callsWinVal').textContent = callsWin + ' calls';
+    $('windowsVal').textContent = windows.toLocaleString() + ' win';
+    $('outKVal').textContent = outK.toFixed(1) + 'K tok';
+
+    const totalCalls = callsWin * windows;
+    const writeM = (windows * prefixK) / 1000;
+    const readM = (windows * Math.max(0, callsWin - 1) * prefixK) / 1000;
+    const uncachedInM = (totalCalls * prefixK) / 1000;
+    const outM = (totalCalls * outK) / 1000;
+
+    const sUncached = { name: 'Sonnet 4 Uncached', write: uncachedInM * 3.00, read: 0, out: outM * 15.00 };
+    sUncached.total = sUncached.write + sUncached.out;
+
+    const s5m = { name: 'Sonnet 4 Ephemeral (5m TTL, 1.25x)', write: writeM * 3.75, read: readM * 0.30, out: outM * 15.00 };
+    s5m.total = s5m.write + s5m.read + s5m.out;
+
+    const s1h = { name: 'Sonnet 4 Extended (1h TTL, 2.0x)', write: writeM * 6.00, read: readM * 0.30, out: outM * 15.00 };
+    s1h.total = s1h.write + s1h.read + s1h.out;
+
+    const o5m = { name: 'Opus 4 Ephemeral (5m TTL, 1.25x)', write: writeM * 18.75, read: readM * 1.50, out: outM * 75.00 };
+    o5m.total = o5m.write + o5m.read + o5m.out;
+
+    const rows = [sUncached, s5m, s1h, o5m];
+    const netSave5m = sUncached.total - s5m.total;
+    const savePct = (netSave5m / Math.max(1, sUncached.total)) * 100;
+    lastState = { prefixK, callsWin, windows, outK, rows, sUncached, s5m, s1h, netSave5m, savePct };
+
+    $('kpis').innerHTML = `
+      <div class="kpi ${netSave5m > 0 ? 'kpi--ok' : 'kpi--bad'}"><div class="kpi__label">5m Cache Net Savings</div><div class="kpi__val">${fmtUsd(Math.abs(netSave5m))}/mo</div><div class="kpi__sub">${netSave5m >= 0 ? savePct.toFixed(1) + '% saved vs uncached' : 'Write surcharge exceeds reads (need 2+ calls)'}</div></div>
+      <div class="kpi"><div class="kpi__label">Sonnet 5m Cached Bill</div><div class="kpi__val">${fmtUsd(s5m.total)}/mo</div><div class="kpi__sub">vs ${fmtUsd(sUncached.total)}/mo uncached</div></div>
+      <div class="kpi"><div class="kpi__label">Sonnet 1h Extended Bill</div><div class="kpi__val">${fmtUsd(s1h.total)}/mo</div><div class="kpi__sub">Breaks even at 3+ calls/hr</div></div>
+      <div class="kpi"><div class="kpi__label">Write vs Read Ratio</div><div class="kpi__val">1 to ${Math.max(0, callsWin - 1)}</div><div class="kpi__sub">${totalCalls.toLocaleString()} total monthly calls</div></div>
+    `;
+
+    $('verdict').textContent = callsWin === 1
+      ? `At 1 call per TTL window, every request pays a 1.25x cache write surcharge with zero reads, costing ${fmtUsd(Math.abs(netSave5m))}/mo more than uncached calls. Disable cache_control or switch to 1-hour TTL if calls arrive every 10 to 30 minutes.`
+      : `With ${callsWin} calls per TTL window on a ${prefixK}K prefix across ${windows.toLocaleString()} monthly windows, 5-minute caching cuts Claude 4 Sonnet spend from ${fmtUsd(sUncached.total)}/mo to ${fmtUsd(s5m.total)}/mo, saving ${fmtUsd(netSave5m)}/mo (${savePct.toFixed(1)}%).`;
+
+    const minTotal = Math.min(...rows.map(r => r.total));
+    $('rows').innerHTML = rows.map(r => {
+      const cls = r.total === minTotal ? ' class="tt"' : '';
+      return `<tr${cls}><td>${r.name}</td><td class="num">${fmtUsd(r.write)}</td><td class="num">${fmtUsd(r.read)}</td><td class="num">${fmtUsd(r.out)}</td><td class="num">${fmtUsd(r.total)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s22bEchoBadge');
+    if (badge) {
+      badge.textContent = `${callsWin} calls/window on ${prefixK}K prefix ${netSave5m >= 0 ? 'saves ' + fmtUsd(netSave5m) + '/mo' : 'adds ' + fmtUsd(Math.abs(netSave5m)) + '/mo overhead'}`;
+    }
+  }
+
+  function buildSample() {
+    const s = lastState;
+    const lines = ['strategy,prefix_k,calls_per_window,monthly_windows,out_k,write_usd,read_usd,output_usd,monthly_total_usd'];
+    s.rows.forEach(r => {
+      lines.push(`"${r.name}",${s.prefixK},${s.callsWin},${s.windows},${s.outK},${r.write.toFixed(2)},${r.read.toFixed(2)},${r.out.toFixed(2)},${r.total.toFixed(2)}`);
+    });
+    return lines.join('\n');
+  }
+
+  function proofText() {
+    return `Downloaded ml0x-anthropic-cache-write-vs-read.csv (${lastState.prefixK}K prefix, ${lastState.callsWin} calls/win). Get the full $29 Claude Code Workflow Pack below`;
+  }
+
+  ['prefixK', 'callsWin', 'windows', 'outK'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+
+  const sampleBtn = $('s22bSampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildSample();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-anthropic-cache-write-vs-read.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s22bProofBanner');
+      if (b) {
+        b.textContent = proofText();
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

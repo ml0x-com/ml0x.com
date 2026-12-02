@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Batch API 50 percent savings calculator | ml0x</title>
+<meta name="description" content="Calculate exact monthly and annual savings from shifting 20% to 100% of offline LLM workloads to 50% off Batch APIs across Claude 4, GPT-5, and Gemini 2.5.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LLM Batch API 50 percent savings calculator">
+<meta property="og:description" content="Calculate exact monthly and annual savings from shifting 20% to 100% of offline LLM workloads to 50% off Batch APIs across Claude 4, GPT-5, and Gemini 2.5.">
+<meta property="og:url" content="https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LLM Batch API 50 percent savings calculator">
+<meta name="twitter:description" content="Calculate exact monthly and annual savings from shifting 20% to 100% of offline LLM workloads to 50% off Batch APIs across Claude 4, GPT-5, and Gemini 2.5.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LLM Batch API 50 percent savings calculator", "url": "https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html", "description": "Calculate exact monthly and annual savings from shifting 20% to 100% of offline LLM workloads to 50% off Batch APIs across Claude 4, GPT-5, and Gemini 2.5.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do Anthropic, OpenAI, and Google all offer 50% off Batch APIs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Claude 4, GPT-5, and Gemini 2.5 Batch endpoints all discount both input and output tokens by 50% in exchange for asynchronous completion within 24 hours."}}, {"@type": "Question", "name": "Can you combine prompt caching with the Batch API?", "acceptedAnswer": {"@type": "Answer", "text": "Anthropic allows cached prefixes inside batch jobs when requests share identical system instructions and land within the active TTL window."}}, {"@type": "Question", "name": "What happens if a batch job exceeds 24 hours?", "acceptedAnswer": {"@type": "Answer", "text": "Unfinished items expire cleanly without charging you for incomplete generations, so your orchestrator can re-queue only missing custom IDs."}}, {"@type": "Question", "name": "Which workloads shouldn't use Batch APIs?", "acceptedAnswer": {"@type": "Answer", "text": "Live user chat, interactive IDE autocomplete, and real-time voice pipelines still need synchronous streaming endpoints."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "LLM Batch API 50 percent savings calculator", "item": "https://ml0x.com/calculators/llm-batch-api-50-percent-savings.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>LLM Batch API 50 percent savings calculator</span></nav>
+  <h1>LLM Batch API 50 percent savings calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s22b-llm-batch-api-50-percent-savings" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Every major LLM provider cuts token rates by 50% when you accept a 24-hour asynchronous turnaround window. Slide your daily item count, token shape, and batch-eligible percentage below to quantify your exact annual savings.</p>
+
+  <section id="calculator">
+    <h2>Interactive Batch API 50 percent savings estimator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="items">Daily job items <span class="val-pill" id="itemsVal">25K items</span></label><input id="items" type="range" min="1" max="250" step="1" value="25"></div>
+        <div class="field"><label for="inTok">Input tokens per item <span class="val-pill" id="inTokVal">2.0K tok</span></label><input id="inTok" type="range" min="0.5" max="16" step="0.5" value="2.0"></div>
+        <div class="field"><label for="outTok">Output tokens per item <span class="val-pill" id="outTokVal">0.6K tok</span></label><input id="outTok" type="range" min="0.1" max="4" step="0.1" value="0.6"></div>
+        <div class="field"><label for="eligPct">Batch-eligible traffic <span class="val-pill" id="eligPctVal">80%</span></label><input id="eligPct" type="range" min="20" max="100" step="5" value="80"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider model</th>
+              <th class="num">100% sync bill</th>
+              <th class="num">Mixed batch bill</th>
+              <th class="num">Monthly savings</th>
+              <th class="num">Annual savings</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint22b-ml0x-primary" data-mr-placement="s22b_calc_llm-batch-api-50-percent-savings" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s22bEchoBadge" aria-live="polite">Calculated results ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">Offline evals, nightly codebase audits, and bulk enrichment jobs shouldn't pay real-time synchronous rates. Pair Batch API workflows with hard spend guards from the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for ML engineers and data teams running nightly enrichment, classification, and offline eval pipelines.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint22b-diff-table">
+        <p class="s19-diff-title">Free Batch API savings CSV vs full $29 pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>4-provider Batch savings CSV</td><td>Included (.csv)</td><td><strong>Included + production batch scripts</strong></td></tr>
+          <tr><td>Hard dollar cap per run</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Claude Code workflow configs</td><td>Manual setup</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Repo and bash guard hooks</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Automated test suite</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint22b-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s22bSampleBtn" data-sample-btn="ml0x-llm-batch-api-savings.csv" data-sample-download="ml0x-llm-batch-api-savings.csv">&#8595; Download Batch API savings sheet (.csv, live values)</button>
+        <div class="s19-proof-banner" id="s22bProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-llm-batch-api-savings.csv with your live inputs. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s22bPrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_llm-batch-api-50-percent-savings" data-cta="s22b_buy_llm-batch-api-50-percent-savings">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># .claude/hooks/cost_guard.py (excerpt from $29 Claude Code Pack)
+export CLAUDE_MAX_USD=10.00
+export BATCH_MODE_DEFAULT=1
+python3 .claude/hooks/cost_guard.py --check-spend
+# prevents accidental synchronous runs on bulk datasets</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to move workloads onto 50 percent off Batch APIs</h2>
+    <div class="playbook">
+      <ol>
+        <li>Audit every background cron job, document extractor, and eval runner that doesn't have a human waiting on a spinner. Most production apps can move 50% to 85% of total tokens to async queues.</li>
+        <li>Stack Anthropic prompt caching with Batch API submissions when items share a long rubric or system prompt. You can cut effective input spend far past the headline 50% batch discount.</li>
+        <li>Chunk JSONL batch uploads into 5,000 to 20,000 records per file so a single malformed line doesn't force a full-job re-upload.</li>
+        <li>Set a 4-hour alert threshold on batch job polling. Most Anthropic and OpenAI batches finish in 1 to 3 hours despite the 24-hour SLA ceiling.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>Do Anthropic, OpenAI, and Google all offer 50% off Batch APIs?</h3><p>Yes. Claude 4, GPT-5, and Gemini 2.5 Batch endpoints all discount both input and output tokens by 50% in exchange for asynchronous completion within 24 hours.</p></div>
+    <div class="faq-item"><h3>Can you combine prompt caching with the Batch API?</h3><p>Anthropic allows cached prefixes inside batch jobs when requests share identical system instructions and land within the active TTL window.</p></div>
+    <div class="faq-item"><h3>What happens if a batch job exceeds 24 hours?</h3><p>Unfinished items expire cleanly without charging you for incomplete generations, so your orchestrator can re-queue only missing custom IDs.</p></div>
+    <div class="faq-item"><h3>Which workloads shouldn't use Batch APIs?</h3><p>Live user chat, interactive IDE autocomplete, and real-time voice pipelines still need synchronous streaming endpoints.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint22b-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Stop overpaying synchronous rates on offline agent jobs</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands for $29 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s22bPostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_llm-batch-api-50-percent-savings" data-cta="s22b_post_llm-batch-api-50-percent-savings">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI coding and inference calculators</h2>
+    <ul>
+      <li><a href="/calculators/llm-eval-dataset-cost-estimator.html">LLM eval dataset cost estimator</a>. Budget CI regression suites with batch and mini judges.</li>
+      <li><a href="/calculators/llm-batch-processing-cost-calc.html">LLM batch processing cost calc</a>. Compare SLA windows and JSONL batch sizing.</li>
+      <li><a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache write vs read ROI</a>. Stack prompt caching on top of batch rubrics.</li>
+      <li><a href="/calculators/llm-api-pricing-matrix-2026.html">2026 LLM API pricing matrix</a>. Check live sync and cached token rates across 10 models.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser. Assumes 30 days/mo and 50% Batch API discounts on 2026 list rates for Claude 4 Sonnet ($3/$15), GPT-5 ($2.50/$10), Gemini 2.5 Pro ($1.25/$10), and Gemini 2.5 Flash ($0.15/$0.60).</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s22b-llm-batch-api-50-percent-savings" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/cursor-vs-claude-code-team-roi.html">Cursor vs Claude Code</a>
+    <a href="/calculators/claude-4-sonnet-vs-gpt-5-coding.html">Sonnet 4 vs GPT-5</a>
+    <a href="/calculators/llm-batch-api-50-percent-savings.html">Batch API 50% savings</a>
+    <a href="/calculators/vllm-fp8-vs-bf16-throughput-calc.html">vLLM FP8 vs BF16</a>
+    <a href="/calculators/ollama-mac-studio-vs-cloud-gpu.html">Ollama Mac Studio</a>
+    <a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache ROI</a>
+    <a href="/calculators/vector-db-ram-storage-calculator.html">Vector DB RAM calc</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastState = null;
+
+  function fmtUsd(v) {
+    if (v < 100) return '$' + v.toFixed(2);
+    return '$' + Math.round(v).toLocaleString();
+  }
+
+  function render() {
+    const itemsK = +$('items').value;
+    const inTok = +$('inTok').value;
+    const outTok = +$('outTok').value;
+    const eligPct = +$('eligPct').value;
+    const elig = eligPct / 100;
+
+    $('itemsVal').textContent = itemsK + 'K items';
+    $('inTokVal').textContent = inTok.toFixed(1) + 'K tok';
+    $('outTokVal').textContent = outTok.toFixed(1) + 'K tok';
+    $('eligPctVal').textContent = eligPct + '%';
+
+    const monthlyItems = itemsK * 1000 * 30;
+    const inM = (monthlyItems * inTok) / 1000;
+    const outM = (monthlyItems * outTok) / 1000;
+
+    const models = [
+      { name: 'Claude 4 Sonnet', inR: 3.00, outR: 15.00 },
+      { name: 'GPT-5', inR: 2.50, outR: 10.00 },
+      { name: 'Gemini 2.5 Pro', inR: 1.25, outR: 10.00 },
+      { name: 'Gemini 2.5 Flash', inR: 0.15, outR: 0.60 }
+    ];
+
+    const rows = models.map(m => {
+      const sync = inM * m.inR + outM * m.outR;
+      const mixed = sync * (1 - elig) + sync * elig * 0.5;
+      const saveMo = sync - mixed;
+      return { name: m.name, sync, mixed, saveMo, saveYr: saveMo * 12 };
+    });
+
+    const sonnet = rows[0];
+    const cheapest = rows.slice().sort((a, b) => a.mixed - b.mixed)[0];
+    lastState = { itemsK, inTok, outTok, eligPct, rows, sonnet, cheapest };
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">Sonnet 4 Monthly Savings</div><div class="kpi__val">${fmtUsd(sonnet.saveMo)}/mo</div><div class="kpi__sub">${fmtUsd(sonnet.saveYr)} saved per year</div></div>
+      <div class="kpi"><div class="kpi__label">Sonnet 4 Mixed Bill</div><div class="kpi__val">${fmtUsd(sonnet.mixed)}/mo</div><div class="kpi__sub">Down from ${fmtUsd(sonnet.sync)}/mo sync</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Lowest Batch Bill</div><div class="kpi__val">${fmtUsd(cheapest.mixed)}/mo</div><div class="kpi__sub">${cheapest.name}</div></div>
+      <div class="kpi"><div class="kpi__label">Effective Discount</div><div class="kpi__val">${Math.round(elig * 50)}% off</div><div class="kpi__sub">With ${eligPct}% traffic on Batch API</div></div>
+    `;
+
+    $('verdict').textContent = `Processing ${itemsK}K items/day (${inTok.toFixed(1)}K in, ${outTok.toFixed(1)}K out) with ${eligPct}% routed to Batch API cuts Claude 4 Sonnet spend by ${fmtUsd(sonnet.saveMo)}/mo (${fmtUsd(sonnet.saveYr)}/yr). For high-volume extraction, ${cheapest.name} drops the entire monthly bill to ${fmtUsd(cheapest.mixed)}/mo.`;
+
+    const minMixed = Math.min(...rows.map(r => r.mixed));
+    $('rows').innerHTML = rows.map(r => {
+      const cls = r.mixed === minMixed ? ' class="tt"' : '';
+      return `<tr${cls}><td>${r.name}</td><td class="num">${fmtUsd(r.sync)}</td><td class="num">${fmtUsd(r.mixed)}</td><td class="num">${fmtUsd(r.saveMo)}</td><td class="num">${fmtUsd(r.saveYr)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s22bEchoBadge');
+    if (badge) {
+      badge.textContent = `Moving ${eligPct}% of ${itemsK}K items/day to Batch saves ${fmtUsd(sonnet.saveMo)}/mo on Sonnet 4`;
+    }
+  }
+
+  function buildSample() {
+    const s = lastState;
+    const lines = ['model,daily_items_k,in_k,out_k,batch_elig_pct,sync_usd,mixed_batch_usd,monthly_savings_usd,annual_savings_usd'];
+    s.rows.forEach(r => {
+      lines.push(`"${r.name}",${s.itemsK},${s.inTok},${s.outTok},${s.eligPct},${r.sync.toFixed(2)},${r.mixed.toFixed(2)},${r.saveMo.toFixed(2)},${r.saveYr.toFixed(2)}`);
+    });
+    return lines.join('\n');
+  }
+
+  function proofText() {
+    return `Downloaded ml0x-llm-batch-api-savings.csv (${lastState.itemsK}K items/day, ${lastState.eligPct}% batch). Get the full $29 Claude Code Workflow Pack below`;
+  }
+
+  ['items', 'inTok', 'outTok', 'eligPct'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+
+  const sampleBtn = $('s22bSampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildSample();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-llm-batch-api-savings.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s22bProofBanner');
+      if (b) {
+        b.textContent = proofText();
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

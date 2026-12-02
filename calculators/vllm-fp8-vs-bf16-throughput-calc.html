@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vLLM FP8 vs BF16 throughput calculator | ml0x</title>
+<meta name="description" content="Compare vLLM FP8 against BF16 serving on 80GB H100 GPUs across model parameters, context length, concurrency, and cost per million output tokens.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vLLM FP8 vs BF16 throughput calculator">
+<meta property="og:description" content="Compare vLLM FP8 against BF16 serving on 80GB H100 GPUs across model parameters, context length, concurrency, and cost per million output tokens.">
+<meta property="og:url" content="https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="vLLM FP8 vs BF16 throughput calculator">
+<meta name="twitter:description" content="Compare vLLM FP8 against BF16 serving on 80GB H100 GPUs across model parameters, context length, concurrency, and cost per million output tokens.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "vLLM FP8 vs BF16 throughput calculator", "url": "https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html", "description": "Compare vLLM FP8 against BF16 serving on 80GB H100 GPUs across model parameters, context length, concurrency, and cost per million output tokens.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much faster is vLLM FP8 than BF16 on H100 GPUs?", "acceptedAnswer": {"@type": "Answer", "text": "On memory-bandwidth-bound decode workloads, FP8 weights and FP8 KV cache typically deliver 1.55x to 1.85x higher aggregate throughput per GPU than BF16."}}, {"@type": "Question", "name": "Does FP8 cut the number of GPUs required for a 70B model?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A 70B BF16 model needs roughly 140 GB for weights alone (at least 2 to 4 80GB H100s with KV headroom), whereas FP8 weights fit in 70 GB so 2 H100s handle high concurrency cleanly."}}, {"@type": "Question", "name": "Which GPUs support native hardware FP8 acceleration?", "acceptedAnswer": {"@type": "Answer", "text": "NVIDIA H100, H200, B200, and L40S GPUs include native FP8 Tensor Cores. Older A100 GPUs don't accelerate native FP8 compute."}}, {"@type": "Question", "name": "How is monthly cost calculated here?", "acceptedAnswer": {"@type": "Answer", "text": "Monthly cluster cost multiplies required 80GB H100 GPUs by your hourly rate and 730 hours per month."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "vLLM FP8 vs BF16 throughput calculator", "item": "https://ml0x.com/calculators/vllm-fp8-vs-bf16-throughput-calc.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>vLLM FP8 vs BF16 throughput calculator</span></nav>
+  <h1>vLLM FP8 vs BF16 throughput calculator</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s22b-vllm-fp8-vs-bf16-throughput-calc" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Switching vLLM from BF16 to FP8 weights and FP8 KV cache cuts memory bandwidth demand in half, letting fewer H100 GPUs serve the same concurrency. Slide your parameter count, context length, active users, and hourly GPU rate below to compare both setups.</p>
+
+  <section id="calculator">
+    <h2>Interactive vLLM FP8 vs BF16 serving calculator</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="paramsB">Model parameters <span class="val-pill" id="paramsBVal">70B</span></label><input id="paramsB" type="range" min="8" max="240" step="8" value="70"></div>
+        <div class="field"><label for="ctxK">Active context length <span class="val-pill" id="ctxKVal">8K tok</span></label><input id="ctxK" type="range" min="2" max="64" step="2" value="8"></div>
+        <div class="field"><label for="conc">Concurrent requests <span class="val-pill" id="concVal">48 users</span></label><input id="conc" type="range" min="8" max="256" step="8" value="48"></div>
+        <div class="field"><label for="gpuHr">H100 hourly rate <span class="val-pill" id="gpuHrVal">$2.80/hr</span></label><input id="gpuHr" type="range" min="1.8" max="5.0" step="0.1" value="2.8"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Serving config</th>
+              <th class="num">H100 GPUs</th>
+              <th class="num">Agg tok/s</th>
+              <th class="num">$ / 1M out tok</th>
+              <th class="num">Monthly USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint22b-ml0x-primary" data-mr-placement="s22b_calc_vllm-fp8-vs-bf16-throughput-calc" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s22bEchoBadge" aria-live="polite">Calculated results ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">Self-hosting vLLM FP8 cuts inference costs at steady load, while coding agents still need strict guardrails around cluster deploy scripts. Grab the 5 tested guard hooks in the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for ML infrastructure engineers sizing vLLM FP8 and BF16 clusters on H100 and H200 GPUs.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint22b-diff-table">
+        <p class="s19-diff-title">Free vLLM FP8 vs BF16 CSV vs full $29 pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>4-config vLLM sizing CSV</td><td>Included (.csv)</td><td><strong>Included + cluster automation hooks</strong></td></tr>
+          <tr><td>Agent spend kill switch</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Destructive bash protection</td><td>Not included</td><td><strong>guard_bash.py blocks unsafe deploys</strong></td></tr>
+          <tr><td>Repo CLAUDE.md templates</td><td>Manual setup</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Verified hook tests</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint22b-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s22bSampleBtn" data-sample-btn="ml0x-vllm-fp8-vs-bf16-throughput.csv" data-sample-download="ml0x-vllm-fp8-vs-bf16-throughput.csv">&#8595; Download vLLM FP8 vs BF16 benchmark (.csv, live values)</button>
+        <div class="s19-proof-banner" id="s22bProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-vllm-fp8-vs-bf16-throughput.csv with your live inputs. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s22bPrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_vllm-fp8-vs-bf16-throughput-calc" data-cta="s22b_buy_vllm-fp8-vs-bf16-throughput-calc">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># vLLM FP8 launch flags paired with guard_bash.py
+export VLLM_ATTENTION_BACKEND=FLASHINFER
+export KV_CACHE_DTYPE=fp8
+export MAX_MODEL_LEN=16384
+# guard_bash.py prevents accidental prod cluster restarts</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to get real FP8 throughput gains in vLLM</h2>
+    <div class="playbook">
+      <ol>
+        <li>Enable both FP8 weights and FP8 KV cache on Hopper and Blackwell GPUs. Quantizing weights alone leaves long-context concurrency bottlenecked by BF16 KV cache VRAM.</li>
+        <li>Keep tensor parallelism as small as your VRAM allows. Running a 70B FP8 model on TP2 instead of TP4 cuts NVLink all-reduce latency and leaves room for higher replica throughput.</li>
+        <li>Turn on automatic prefix caching when serving agents or RAG pipelines. Reusing KV blocks across repeated system prompts frees prefill FLOPs for decode batches.</li>
+        <li>Benchmark quality on your own domain eval set before flipping to FP8 KV cache. Most 70B models lose less than 0.3% accuracy, though tight math or JSON schemas should be verified first.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>How much faster is vLLM FP8 than BF16 on H100 GPUs?</h3><p>On memory-bandwidth-bound decode workloads, FP8 weights and FP8 KV cache typically deliver 1.55x to 1.85x higher aggregate throughput per GPU than BF16.</p></div>
+    <div class="faq-item"><h3>Does FP8 cut the number of GPUs required for a 70B model?</h3><p>Yes. A 70B BF16 model needs roughly 140 GB for weights alone (at least 2 to 4 80GB H100s with KV headroom), whereas FP8 weights fit in 70 GB so 2 H100s handle high concurrency cleanly.</p></div>
+    <div class="faq-item"><h3>Which GPUs support native hardware FP8 acceleration?</h3><p>NVIDIA H100, H200, B200, and L40S GPUs include native FP8 Tensor Cores. Older A100 GPUs don't accelerate native FP8 compute.</p></div>
+    <div class="faq-item"><h3>How is monthly cost calculated here?</h3><p>Monthly cluster cost multiplies required 80GB H100 GPUs by your hourly rate and 730 hours per month.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint22b-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Protect your inference scripts and coding agents with hard guards</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands for $29 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s22bPostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_vllm-fp8-vs-bf16-throughput-calc" data-cta="s22b_post_vllm-fp8-vs-bf16-throughput-calc">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI coding and inference calculators</h2>
+    <ul>
+      <li><a href="/calculators/gpu-inference-concurrency-calc.html">GPU inference concurrency calc</a>. Size KV cache VRAM and cluster replicas across H100 and B200.</li>
+      <li><a href="/calculators/kv-cache-memory-size-calculator.html">KV cache memory calculator</a>. Compute exact GQA and MHA KV cache gigabytes.</li>
+      <li><a href="/calculators/tensor-parallelism-vram-calculator.html">Tensor parallelism VRAM calc</a>. Check TP1 to TP8 memory splits and NVLink overhead.</li>
+      <li><a href="/calculators/deepseek-r1-self-host-vs-api.html">DeepSeek R1 self-host vs API</a>. Compare rented H200 clusters against API token bills.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser. Models 80GB H100 nodes (3.35 TB/s bandwidth, 72GB usable VRAM per GPU) with GQA KV cache sizing and 730 hours/mo continuous uptime.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s22b-vllm-fp8-vs-bf16-throughput-calc" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/cursor-vs-claude-code-team-roi.html">Cursor vs Claude Code</a>
+    <a href="/calculators/claude-4-sonnet-vs-gpt-5-coding.html">Sonnet 4 vs GPT-5</a>
+    <a href="/calculators/llm-batch-api-50-percent-savings.html">Batch API 50% savings</a>
+    <a href="/calculators/vllm-fp8-vs-bf16-throughput-calc.html">vLLM FP8 vs BF16</a>
+    <a href="/calculators/ollama-mac-studio-vs-cloud-gpu.html">Ollama Mac Studio</a>
+    <a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache ROI</a>
+    <a href="/calculators/vector-db-ram-storage-calculator.html">Vector DB RAM calc</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastState = null;
+
+  function fmtUsd(v) {
+    if (v < 100) return '$' + v.toFixed(2);
+    return '$' + Math.round(v).toLocaleString();
+  }
+
+  function render() {
+    const paramsB = +$('paramsB').value;
+    const ctxK = +$('ctxK').value;
+    const conc = +$('conc').value;
+    const gpuHr = +$('gpuHr').value;
+
+    $('paramsBVal').textContent = paramsB + 'B';
+    $('ctxKVal').textContent = ctxK + 'K tok';
+    $('concVal').textContent = conc + ' users';
+    $('gpuHrVal').textContent = '$' + gpuHr.toFixed(2) + '/hr';
+
+    const usableVram = 72;
+    const kvPer1kBf16Gb = 0.045 * (paramsB / 70);
+
+    function calcCfg(name, bytePerParam, kvMult, bwEff, prefixBoost) {
+      const weightGb = paramsB * bytePerParam;
+      const kvGb = conc * ctxK * kvPer1kBf16Gb * kvMult;
+      const totalVram = (weightGb + kvGb) * 1.12;
+      const gpus = Math.max(1, Math.ceil(totalVram / usableVram));
+      const bwTotal = gpus * 3350 * bwEff;
+      const singleStreamTps = bwTotal / Math.max(4, weightGb);
+      const batchFactor = Math.min(conc, 48) * 0.48 * prefixBoost;
+      const aggTps = Math.max(singleStreamTps, singleStreamTps * (1 + batchFactor * 0.35));
+      const hrCost = gpus * gpuHr;
+      const tokPerHr = aggTps * 3600;
+      const costPer1M = (hrCost / tokPerHr) * 1e6;
+      const monthly = hrCost * 730;
+      return { name, gpus, aggTps, costPer1M, monthly, totalVram };
+    }
+
+    const bf16 = calcCfg('vLLM BF16 Weights + BF16 KV', 2.0, 1.0, 0.62, 1.0);
+    const fp8W = calcCfg('vLLM FP8 Weights + BF16 KV', 1.0, 1.0, 0.72, 1.0);
+    const fp8Full = calcCfg('vLLM FP8 Weights + FP8 KV', 1.0, 0.5, 0.76, 1.0);
+    const fp8Cache = calcCfg('vLLM FP8 + Prefix Caching', 1.0, 0.5, 0.76, 1.25);
+
+    const rows = [bf16, fp8W, fp8Full, fp8Cache];
+    const speedup = fp8Full.aggTps / bf16.aggTps;
+    const saveMo = bf16.monthly - fp8Full.monthly;
+    lastState = { paramsB, ctxK, conc, gpuHr, rows, bf16, fp8Full, speedup, saveMo };
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">FP8 Throughput Gain</div><div class="kpi__val">${speedup.toFixed(2)}x</div><div class="kpi__sub">${Math.round(fp8Full.aggTps).toLocaleString()} vs ${Math.round(bf16.aggTps).toLocaleString()} tok/s</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">GPUs Saved (FP8 vs BF16)</div><div class="kpi__val">${bf16.gpus - fp8Full.gpus} H100s</div><div class="kpi__sub">${fp8Full.gpus} GPUs FP8 vs ${bf16.gpus} GPUs BF16</div></div>
+      <div class="kpi"><div class="kpi__label">FP8 Cost per 1M Tok</div><div class="kpi__val">${fmtUsd(fp8Full.costPer1M)}</div><div class="kpi__sub">vs ${fmtUsd(bf16.costPer1M)} on BF16</div></div>
+      <div class="kpi"><div class="kpi__label">Monthly Cluster Savings</div><div class="kpi__val">${fmtUsd(Math.max(0, saveMo))}/mo</div><div class="kpi__sub">At $${gpuHr.toFixed(2)}/hr per H100</div></div>
+    `;
+
+    $('verdict').textContent = `Serving a ${paramsB}B model at ${ctxK}K context and ${conc} concurrent users takes ${fp8Full.gpus} H100 GPU(s) in full FP8 versus ${bf16.gpus} in BF16. FP8 delivers ${Math.round(fp8Full.aggTps).toLocaleString()} agg tok/s (${speedup.toFixed(2)}x faster) and drops unit cost to ${fmtUsd(fp8Full.costPer1M)} per 1M tokens.`;
+
+    const minUnit = Math.min(...rows.map(r => r.costPer1M));
+    $('rows').innerHTML = rows.map(r => {
+      const cls = r.costPer1M === minUnit ? ' class="tt"' : '';
+      return `<tr${cls}><td>${r.name}</td><td class="num">${r.gpus}</td><td class="num">${Math.round(r.aggTps).toLocaleString()}</td><td class="num">${fmtUsd(r.costPer1M)}</td><td class="num">${fmtUsd(r.monthly)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s22bEchoBadge');
+    if (badge) {
+      badge.textContent = `${paramsB}B FP8 needs ${fp8Full.gpus} H100s (${speedup.toFixed(2)}x throughput) at ${fmtUsd(fp8Full.costPer1M)} per 1M tokens`;
+    }
+  }
+
+  function buildSample() {
+    const s = lastState;
+    const lines = ['config,params_b,ctx_k,concurrency,h100_hr_usd,gpus,agg_tok_s,usd_per_1m_tok,monthly_usd'];
+    s.rows.forEach(r => {
+      lines.push(`"${r.name}",${s.paramsB},${s.ctxK},${s.conc},${s.gpuHr.toFixed(2)},${r.gpus},${Math.round(r.aggTps)},${r.costPer1M.toFixed(3)},${r.monthly.toFixed(2)}`);
+    });
+    return lines.join('\n');
+  }
+
+  function proofText() {
+    return `Downloaded ml0x-vllm-fp8-vs-bf16-throughput.csv (${lastState.paramsB}B, ${lastState.conc} concurrent). Get the full $29 Claude Code Workflow Pack below`;
+  }
+
+  ['paramsB', 'ctxK', 'conc', 'gpuHr'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+
+  const sampleBtn = $('s22bSampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildSample();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-vllm-fp8-vs-bf16-throughput.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s22bProofBanner');
+      if (b) {
+        b.textContent = proofText();
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-sct-site="ml0x.com">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cursor vs Claude Code team ROI calculator 2026 | ml0x</title>
+<meta name="description" content="Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html">
+<link rel="alternate" hreflang="en" href="https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html">
+<link rel="alternate" hreflang="x-default" href="https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cursor vs Claude Code team ROI calculator 2026">
+<meta property="og:description" content="Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.">
+<meta property="og:url" content="https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html">
+<meta property="og:site_name" content="ml0x">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cursor vs Claude Code team ROI calculator 2026">
+<meta name="twitter:description" content="Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.">
+<meta name="author" content="Michael Lip">
+<link rel="stylesheet" href="/assets/ml0x.css">
+<style>
+.llm-calc{max-width:960px;margin:0 auto;padding:8px 0}
+.llm-calc nav[aria-label="Breadcrumb"]{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);padding:20px 0 0;margin:0 0 8px}
+.llm-calc nav[aria-label="Breadcrumb"] a{color:var(--ink-faint)}
+.llm-calc nav[aria-label="Breadcrumb"] a:hover{color:var(--ink)}
+.llm-calc .byline{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);margin:0 0 14px}
+.llm-calc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.llm-calc th,.llm-calc td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+.llm-calc thead th{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);white-space:nowrap}
+.llm-calc .num{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.llm-calc .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.llm-calc .tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0}
+.llm-calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.llm-calc .field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-muted);margin:0 0 6px;letter-spacing:.2px}
+.llm-calc .val-pill{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.llm-calc .field select,.llm-calc .field input[type="number"]{width:100%;padding:9px 11px;font:14px var(--font-body);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.llm-calc .field input[type="range"]{width:100%;accent-color:#1A1A1A;cursor:pointer;min-height:28px}
+.llm-calc .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 14px}
+.llm-calc .kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px}
+.llm-calc .kpi__label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-muted);margin-bottom:4px}
+.llm-calc .kpi__val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.llm-calc .kpi__sub{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.llm-calc .kpi--ok{border-left:3px solid var(--ok)}
+.llm-calc .kpi--warn{border-left:3px solid var(--warn)}
+.llm-calc .kpi--bad{border-left:3px solid var(--bad)}
+.llm-calc .verdict{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius-sm);padding:12px 15px;margin:14px 0 0;font-size:14px;color:var(--ink)}
+.llm-calc tr.tt td{font-weight:700;color:var(--ink);background:rgba(21,128,61,0.07)}
+.llm-calc .disclaimer{font-size:13px;color:var(--ink-muted)}
+.llm-calc .faq-item{border-bottom:1px solid var(--line);padding:14px 0}
+.llm-calc .faq-item h3{margin:0 0 6px;font-size:16px}
+.llm-calc .faq-item p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.llm-calc .playbook{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;margin:18px 0}
+.llm-calc .playbook ol{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px}
+.llm-calc .playbook li{margin-bottom:8px}
+.llm-calc section p a,.llm-calc td a,.llm-calc li a{color:var(--s1);text-decoration:underline;text-underline-offset:2px}
+.s12-cro{margin:16px 0 22px;padding:18px;border:1px solid var(--line-strong,#D8D8D6);border-left:4px solid #1A1A1A;border-radius:10px;background:#fff;color:#1A1A1A}
+.s12-cro__tag{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#555;font-weight:700;margin-bottom:4px}
+.s12-cro__lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#1A1A1A}
+.s12-cro__disc{font-size:12px;line-height:1.45;color:#3F3F46;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.s12-cta-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-width:260px;box-sizing:border-box;font-family:var(--font-body);font-size:14.5px;font-weight:700;color:#fff;background:#1A1A1A;border:0;padding:11px 22px;line-height:1.3;border-radius:980px;cursor:pointer;text-align:center;text-decoration:none}
+.s12-cta-btn:hover{background:#333;color:#fff}
+.s12-cro__alts{margin:10px 0 12px;font-size:12.5px;color:#52525B}
+.s12-cro__alts a{color:#1A1A1A;text-decoration:underline}
+.s12-cro details{margin:0;font-size:13px;color:#3F3F46;background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;padding:9px 12px}
+.s12-cro summary{cursor:pointer;font-weight:600;color:#1A1A1A}
+.s12-cro ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.s12-post{margin:20px 0;padding:16px 18px;border:1px solid var(--line,#D8D8D6);border-radius:10px;background:#FAFAF9}
+.s12-post__title{margin:0 0 4px;font-weight:700;font-size:15.5px;color:#1A1A1A}
+.s12-post__desc{margin:0 0 10px;font-size:13.5px;color:#52525B}
+.s13-echo-badge{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:4px 9px;margin:0 0 10px;line-height:1.4;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s13-who{margin:0 0 6px;font-size:13px;line-height:1.45;color:#27272A}
+.s13-files{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#3F3F46}
+.s13-files code{font-family:var(--font-mono);font-size:11.5px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:4px;padding:1px 5px;color:#18181B}
+.s13-preview{overflow-x:auto;max-width:100%;box-sizing:border-box;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;padding:10px 12px;background:#111;color:#E8E8E8;border-radius:6px;margin:8px 0 6px;white-space:pre}
+.s19-sample-wrap{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.s19-sample-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;align-self:flex-start;box-sizing:border-box;font-family:var(--font-body);font-size:13.5px;font-weight:600;color:#1A1A1A;background:#fff;border:1.5px dashed #1A1A1A;padding:9px 18px;border-radius:10px;cursor:pointer;text-align:center}
+.s19-sample-btn:hover{background:#F5F5F3}
+.s19-proof-banner{font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;max-width:100%;box-sizing:border-box;word-break:break-word}
+.s19-diff-wrap{margin:12px 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.s19-diff-title{margin:0 0 6px;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3F3F46}
+.llm-calc table.s19-diff-table{margin:0;width:100%;font-size:12.5px;table-layout:fixed}
+.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:7px 9px;word-break:break-word}
+.llm-calc table.s19-diff-table thead th:last-child{background:#1A1A1A;color:#fff}
+.llm-calc table.s19-diff-table td:last-child{background:#FAFAF9}
+@media(max-width:767px){.llm-calc .tool{padding:14px}.s12-cro{padding:14px}.s12-cta-btn{width:100%;min-width:0;padding:11px 16px;font-size:14px}.s19-sample-btn{width:100%}.llm-calc table.s19-diff-table{font-size:11.5px}.llm-calc table.s19-diff-table th,.llm-calc table.s19-diff-table td{padding:6px 6px}}
+@media print{.s12-cro,.s12-post{display:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Cursor vs Claude Code team ROI calculator 2026", "url": "https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html", "description": "Compare monthly team spend and seat ROI between Cursor Business, Cursor Ultra, Claude Code API, and Claude Max across 5 to 200 developers.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Michael Lip", "url": "https://zovo.one"}, "publisher": {"@type": "Organization", "name": "ml0x", "url": "https://ml0x.com/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When does Claude Code API beat Cursor Business on cost?", "acceptedAnswer": {"@type": "Answer", "text": "Teams with moderate turn counts and 80% or higher prompt cache hit rates often pay less per developer on Claude 4 Sonnet API than on $40 seats plus overage billing."}}, {"@type": "Question", "name": "Why do heavy Cursor users trigger extra overage charges?", "acceptedAnswer": {"@type": "Answer", "text": "Agentic refactors consume fast requests quickly, pushing power users past included monthly allowances into pay-as-you-go token pricing or $200 Ultra plans."}}, {"@type": "Question", "name": "Does Claude Max $200 work for every developer on a team?", "acceptedAnswer": {"@type": "Answer", "text": "Power users running 60 or more long-context agent turns per workday usually save money on Claude Max $200, while light users are cheaper on direct API billing."}}, {"@type": "Question", "name": "How many workdays per month does this calculator assume?", "acceptedAnswer": {"@type": "Answer", "text": "The model uses 22 active engineering workdays per month and 1,200 output tokens per agent turn."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ml0x", "item": "https://ml0x.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://ml0x.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Cursor vs Claude Code team ROI calculator 2026", "item": "https://ml0x.com/calculators/cursor-vs-claude-code-team-roi.html"}]}</script>
+<script src="/site-analytics.js?v=1126m" defer></script>
+<link rel="stylesheet" href="/assets/support-v3.css?v=4-github-20261017">
+<script src="/assets/support-v3.js?v=3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <div class="site-nav__left">
+      <a class="site-nav__logo" href="/">ml0x</a>
+      <nav class="site-nav__links" aria-label="Main">
+        <a href="/tools/">Tools</a>
+        <a href="/calculators/" aria-current="page">Calculators</a>
+        <a href="/guides/">Guides</a>
+        <a href="/answers/">Answers</a>
+        <a href="/research/">Research</a>
+      </nav>
+    </div>
+    <a class="nav-cta" data-cta="header_pipeline" href="/pipeline/">ml0x Pipeline, $99</a>
+  </div>
+</header>
+<main id="main" class="container">
+<article class="llm-calc">
+  <nav aria-label="Breadcrumb"><a href="/">ml0x</a> / <a href="/calculators/">Calculators</a> / <span>Cursor vs Claude Code team ROI calculator 2026</span></nav>
+  <h1>Cursor vs Claude Code team ROI calculator 2026</h1>
+  <p class="byline">By <a href="https://zovo.one/lifetime?utm_source=ml0x&amp;utm_medium=inline&amp;utm_campaign=s22b-cursor-vs-claude-code-team-roi" rel="author">Michael Lip</a> &middot; Updated 2 December 2026 &middot; Runs 100% client-side in your browser.</p>
+
+  <p>Buying flat IDE seats looks cheaper on paper until fast-request overages and heavy agent loops hit your invoice. Slide your developer count, daily turns, context size, and prompt cache hit rate below to compare Cursor plans against Claude Code.</p>
+
+  <section id="calculator">
+    <h2>Interactive Cursor vs Claude Code team comparison</h2>
+    <div class="tool">
+      <div class="grid">
+        <div class="field"><label for="devs">Team size <span class="val-pill" id="devsVal">25 devs</span></label><input id="devs" type="range" min="5" max="200" step="5" value="25"></div>
+        <div class="field"><label for="turns">Daily agent turns per dev <span class="val-pill" id="turnsVal">45 turns</span></label><input id="turns" type="range" min="10" max="120" step="5" value="45"></div>
+        <div class="field"><label for="ctxK">Avg context per turn <span class="val-pill" id="ctxKVal">40K tok</span></label><input id="ctxK" type="range" min="10" max="120" step="5" value="40"></div>
+        <div class="field"><label for="cachePct">Prompt cache hit rate <span class="val-pill" id="cachePctVal">80%</span></label><input id="cachePct" type="range" min="0" max="90" step="5" value="80"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Setup</th>
+              <th class="num">Seat licenses</th>
+              <th class="num">Token / overage</th>
+              <th class="num">Per dev / mo</th>
+              <th class="num">Monthly USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="s12-cro" id="claude-pack" data-cro="sprint22b-ml0x-primary" data-mr-placement="s22b_calc_cursor-vs-claude-code-team-roi" aria-label="ml0x Claude Code Workflow Pack">
+      <div class="s12-cro__tag">Claude Code Guardrails &middot; $29 Once</div>
+      <div class="s13-echo-badge" id="s22bEchoBadge" aria-live="polite">Calculated results ready. Move the sliders above to match your workload.</div>
+      <p class="s12-cro__lead">Claude Code runs cheaper than high-tier IDE seats only when your team keeps prompt caches warm and stops runaway loops. Add cost_guard.py and Sonnet-first routing templates from the $29 Claude Code Workflow Pack.</p>
+      <p class="s13-who">Built for engineering managers and staff engineers budgeting AI coding seats across 5 to 200 developers.</p>
+      <p class="s13-files">Instant 10s download. <code>5 Python Guard Hooks + 5 CLAUDE.md Templates + 8 Slash Commands + 64 Tests</code></p>
+      <div class="s19-diff-wrap" data-cro="sprint22b-diff-table">
+        <p class="s19-diff-title">Free Cursor vs Claude Code CSV vs full $29 pack</p>
+        <table class="s19-diff-table">
+          <thead><tr><th>Capability</th><th>Free Export ($0)</th><th>Full $29 Pack</th></tr></thead>
+          <tbody>
+          <tr><td>5-setup team ROI export</td><td>Included (.csv)</td><td><strong>Included + production routing rules</strong></td></tr>
+          <tr><td>Per-session dollar cap</td><td>Not included</td><td><strong>cost_guard.py with exit-2 enforcement</strong></td></tr>
+          <tr><td>Cache-stable repo rules</td><td>Manual setup</td><td><strong>5 workspace CLAUDE.md templates</strong></td></tr>
+          <tr><td>Shell and file guardrails</td><td>Not included</td><td><strong>guard_bash.py + protect_files.py</strong></td></tr>
+          <tr><td>Verified hook test suite</td><td>1 CSV export</td><td><strong>64 passing tests + 8 slash commands</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+      <div class="s19-sample-wrap" data-cro="sprint22b-sample-bar">
+        <button type="button" class="s19-sample-btn" id="s22bSampleBtn" data-sample-btn="ml0x-cursor-vs-claude-code-roi.csv" data-sample-download="ml0x-cursor-vs-claude-code-roi.csv">&#8595; Download Cursor vs Claude Code ROI matrix (.csv, live values)</button>
+        <div class="s19-proof-banner" id="s22bProofBanner" role="status" aria-live="polite" hidden>Downloaded ml0x-cursor-vs-claude-code-roi.csv with your live inputs. Get the full $29 Claude Code Workflow Pack below</div>
+      </div>
+      <a href="#claude-pack" class="s12-cta-btn" id="s22bPrimaryBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_cursor-vs-claude-code-team-roi" data-cta="s22b_buy_cursor-vs-claude-code-team-roi">Get Claude Code Workflow Pack ($29) &rarr;</a>
+      <p class="s12-cro__alts">Explore the full ml0x engineering ladder. <a href="/#packs">$9 ML Cheatsheets</a> &middot; <a href="/claude-code-workflow-pack/">$29 Claude Code Pack</a> &middot; <a href="/pipeline/">$99 ml0x Pipeline</a></p>
+      <details>
+        <summary>Preview exact guard hook lines inside the $29 Claude Code pack</summary>
+        <pre class="s13-preview"><code># .claude/hooks/cost_guard.py (excerpt from $29 Claude Code Pack)
+export CLAUDE_MAX_USD=8.00
+export CLAUDE_DEFAULT_MODEL=sonnet-4
+python3 .claude/hooks/cost_guard.py --check-spend
+# keeps per-developer daily spend under budget</code></pre>
+        <ul>
+          <li>5 tested Python guard hooks (cost_guard.py, guard_bash.py, protect_files.py, format_on_edit.py, notify.py) backed by 64 unit tests.</li>
+          <li>5 production CLAUDE.md templates with Sonnet-first routing and 90% prompt cache stability rules.</li>
+          <li>8 slash commands (/plan, /review, /test-fix, /commit, /pr, /handoff) delivered as MIT-licensed plain files.</li>
+        </ul>
+      </details>
+    </aside>
+  </section>
+
+  <section id="playbook">
+    <h2>How to control AI coding spend across a growing team</h2>
+    <div class="playbook">
+      <ol>
+        <li>Audit actual turns per developer before upgrading everyone to $200/seat tiers. In most teams, the top 20% of engineers generate 65% of token volume while lighter users stay inside a $40 seat or modest API budget.</li>
+        <li>Keep your CLAUDE.md and repository instructions static at the top of every prompt. Holding an 80% to 90% Anthropic cache hit rate drops input token bills by up to 85% compared with cold prompts.</li>
+        <li>Default daily coding work to Claude 4 Sonnet and reserve Opus 4 for architecture plans or multi-file refactors. That split usually preserves code quality while cutting API spend in half.</li>
+        <li>Enforce per-session spend caps in git hooks rather than waiting for an end-of-month billing alert. One stuck test-fix loop overnight can burn $40 in uncached retries.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item"><h3>When does Claude Code API beat Cursor Business on cost?</h3><p>Teams with moderate turn counts and 80% or higher prompt cache hit rates often pay less per developer on Claude 4 Sonnet API than on $40 seats plus overage billing.</p></div>
+    <div class="faq-item"><h3>Why do heavy Cursor users trigger extra overage charges?</h3><p>Agentic refactors consume fast requests quickly, pushing power users past included monthly allowances into pay-as-you-go token pricing or $200 Ultra plans.</p></div>
+    <div class="faq-item"><h3>Does Claude Max $200 work for every developer on a team?</h3><p>Power users running 60 or more long-context agent turns per workday usually save money on Claude Max $200, while light users are cheaper on direct API billing.</p></div>
+    <div class="faq-item"><h3>How many workdays per month does this calculator assume?</h3><p>The model uses 22 active engineering workdays per month and 1,200 output tokens per agent turn.</p></div>
+  </section>
+
+  <aside class="s12-post" data-cro="sprint22b-postresult" aria-label="ml0x Claude Code Workflow Pack">
+    <p class="s12-post__title">Cap per-developer token burn before your next billing cycle</p>
+    <p class="s12-post__desc">Drop in 5 tested Python guard hooks, 5 CLAUDE.md templates, and 8 slash commands for $29 once.</p>
+    <p class="s12-cro__disc">One-time payment &middot; Instant download &middot; 60-day refund guarantee &middot; Secure Stripe checkout shown as BeLikeNative / AUTOM8 LLC</p>
+    <a href="#claude-pack" class="s12-cta-btn" id="s22bPostBtn" data-checkout="https://buy.stripe.com/4gMfZi1k6foc1xz1op43S3I?client_reference_id=s22b_ml0x_cursor-vs-claude-code-team-roi" data-cta="s22b_post_cursor-vs-claude-code-team-roi">Get Claude Code Workflow Pack ($29) &rarr;</a>
+  </aside>
+
+  <section id="related">
+    <h2>Related AI coding and inference calculators</h2>
+    <ul>
+      <li><a href="/calculators/ai-coding-team-seat-budget.html">AI coding team seat budget</a>. Model seat mixes and token overages across 2026 coding tools.</li>
+      <li><a href="/calculators/claude-4-sonnet-vs-gpt-5-coding.html">Claude 4 Sonnet vs GPT-5 coding</a>. Compare direct coding API bills across request sizes and cache rates.</li>
+      <li><a href="/calculators/claude-code-mcp-token-budget.html">Claude Code MCP token budget</a>. Measure hidden context tax from connected MCP server schemas.</li>
+      <li><a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache write vs read ROI</a>. Check exact break-even calls per 5-minute TTL window.</li>
+    </ul>
+  </section>
+
+  <section class="disclaimer">
+    <p>All calculations run 100% locally in your browser. Assumes 22 workdays/mo, 1.2K output tokens per turn, $40 Cursor Business seats with overages above 500 fast requests, $200 Ultra/Max seats, and 2026 Anthropic API pricing.</p>
+  </section>
+</article>
+</main>
+<div class="support-cta-wrap"><aside class="support-cta" data-support-cta="footer" aria-label="Support ml0x"><p class="support-cta__title">Made by Michael, one person and a lot of coffee.</p><p class="sct-maker"><img class="sct-face" src="/assets/michael-128.webp" width="44" height="44" loading="lazy" alt="Michael Lip"><span>If ml0x has helped you, you can buy me a coffee. It honestly makes my day, and I read every note that comes with one.</span></p><div class="sct-actions"><span class="sct-card-rail"><a class="support-cta__btn" href="https://paypal.me/najzzz/5USD" target="_blank" rel="noopener" data-rail="paypal">Buy me a coffee &middot; $5</a><small>via PayPal</small></span><a class="support-cta__btn support-cta__btn--alt" href="https://buymeacoffee.com/michaellip" target="_blank" rel="noopener" data-rail="bmc">Card, any amount or monthly</a><a class="support-cta__btn sct-github" href="https://github.com/sponsors/theluckystrike" data-rail="github" target="_blank" rel="noopener">Sponsor on GitHub<small>monthly or one-time</small></a><a class="support-cta__why" href="/support/">Why I ask</a></div></aside></div>
+<footer class="site-footer">
+  <p class="s7-sponsor" data-cro="sprint-20261202-s22b-cursor-vs-claude-code-team-roi" style="margin:0 0 12px;font:14px/1.5 Inter,system-ui,sans-serif;text-align:center">Like this free tool? <a href="https://github.com/sponsors/theluckystrike" target="_blank" rel="noopener" data-sponsor-line style="display:inline-block;padding:12px 4px;color:inherit;font-weight:600;text-decoration:underline">Support it on GitHub Sponsors.</a></p>
+  <nav class="footer-links-seo" aria-label="ML tools and content">
+    <a href="/calculators/">All calculators</a>
+    <a href="/calculators/cursor-vs-claude-code-team-roi.html">Cursor vs Claude Code</a>
+    <a href="/calculators/claude-4-sonnet-vs-gpt-5-coding.html">Sonnet 4 vs GPT-5</a>
+    <a href="/calculators/llm-batch-api-50-percent-savings.html">Batch API 50% savings</a>
+    <a href="/calculators/vllm-fp8-vs-bf16-throughput-calc.html">vLLM FP8 vs BF16</a>
+    <a href="/calculators/ollama-mac-studio-vs-cloud-gpu.html">Ollama Mac Studio</a>
+    <a href="/calculators/anthropic-cache-write-vs-read-roi.html">Anthropic cache ROI</a>
+    <a href="/calculators/vector-db-ram-storage-calculator.html">Vector DB RAM calc</a>
+    <a href="/tools/">ML tools</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="site-footer__logo">ml0x</span>
+      <span class="site-footer__meta">by <a href="https://github.com/theluckystrike" target="_blank" rel="noopener">@theluckystrike</a></span>
+    </div>
+    <div class="site-footer__links">
+      <a href="https://github.com/theluckystrike/100xagenticdev" target="_blank" rel="noopener">GitHub</a>
+      <a href="/research/">Research</a>
+      <a href="https://zovo.one/guides/best-chrome-extensions-for-developers-2026" target="_blank" rel="noopener">Chrome Developer Extensions by Zovo</a>
+      <a href="https://twitter.com/_alphashark_" target="_blank" rel="noopener">X</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/#analytics" data-mr-consent-open>Cookie settings</a>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  let lastState = null;
+
+  function fmtUsd(v) {
+    if (v < 100) return '$' + v.toFixed(2);
+    return '$' + Math.round(v).toLocaleString();
+  }
+
+  function render() {
+    const devs = +$('devs').value;
+    const turns = +$('turns').value;
+    const ctxK = +$('ctxK').value;
+    const cachePct = +$('cachePct').value;
+    const cache = cachePct / 100;
+
+    $('devsVal').textContent = devs + ' devs';
+    $('turnsVal').textContent = turns + ' turns';
+    $('ctxKVal').textContent = ctxK + 'K tok';
+    $('cachePctVal').textContent = cachePct + '%';
+
+    const monthlyTurnsPerDev = turns * 22;
+    const totalTurns = devs * monthlyTurnsPerDev;
+    const inM = (totalTurns * ctxK) / 1000;
+    const outM = (totalTurns * 1.2) / 1000;
+
+    const cursorBizSeats = devs * 40;
+    const extraReqsPerDev = Math.max(0, monthlyTurnsPerDev - 500);
+    const cursorBizOverage = devs * extraReqsPerDev * 0.045;
+
+    const cursorUltraSeats = devs * 200;
+    const cursorUltraOverage = devs * Math.max(0, monthlyTurnsPerDev - 1800) * 0.03;
+
+    const sonnetInCost = inM * ((1 - cache) * 3.00 * 1.25 + cache * 0.30);
+    const sonnetOutCost = outM * 15.00;
+    const claudeSonnetApi = sonnetInCost + sonnetOutCost;
+
+    const opusInCost = inM * ((1 - cache) * 15.00 * 1.25 + cache * 1.50);
+    const opusOutCost = outM * 75.00;
+    const claudeHybridApi = claudeSonnetApi * 0.85 + (opusInCost + opusOutCost) * 0.15;
+
+    const claudeMaxSeats = devs * 140;
+
+    const rows = [
+      { name: 'Cursor Business ($40 + overage)', seats: cursorBizSeats, usage: cursorBizOverage, total: cursorBizSeats + cursorBizOverage },
+      { name: 'Cursor Ultra ($200/seat)', seats: cursorUltraSeats, usage: cursorUltraOverage, total: cursorUltraSeats + cursorUltraOverage },
+      { name: 'Claude Code API (Sonnet 4 cached)', seats: 0, usage: claudeSonnetApi, total: claudeSonnetApi },
+      { name: 'Claude Code Hybrid (85% Sonnet / 15% Opus)', seats: 0, usage: claudeHybridApi, total: claudeHybridApi },
+      { name: 'Claude Max Blended ($100/$200 mix)', seats: claudeMaxSeats, usage: 0, total: claudeMaxSeats }
+    ];
+
+    const cheapest = rows.slice().sort((a, b) => a.total - b.total)[0];
+    const highest = rows.slice().sort((a, b) => b.total - a.total)[0];
+    const savings = highest.total - cheapest.total;
+    lastState = { devs, turns, ctxK, cachePct, rows, cheapest, savings };
+
+    $('kpis').innerHTML = `
+      <div class="kpi kpi--ok"><div class="kpi__label">Lowest Monthly Total</div><div class="kpi__val">${fmtUsd(cheapest.total)}/mo</div><div class="kpi__sub">${cheapest.name}</div></div>
+      <div class="kpi"><div class="kpi__label">Lowest Per Developer</div><div class="kpi__val">${fmtUsd(cheapest.total / devs)}/dev</div><div class="kpi__sub">${monthlyTurnsPerDev.toLocaleString()} turns/dev/mo</div></div>
+      <div class="kpi kpi--ok"><div class="kpi__label">Annual Savings vs Peak</div><div class="kpi__val">${fmtUsd(savings * 12)}/yr</div><div class="kpi__sub">Saved vs ${highest.name}</div></div>
+      <div class="kpi"><div class="kpi__label">Team Token Volume</div><div class="kpi__val">${Math.round(inM + outM).toLocaleString()}M/mo</div><div class="kpi__sub">At ${cachePct}% prompt cache hits</div></div>
+    `;
+
+    $('verdict').textContent = `For ${devs} developers running ${turns} turns/day at ${ctxK}K average context and ${cachePct}% cache hits, ${cheapest.name} is lowest at ${fmtUsd(cheapest.total)}/mo (${fmtUsd(cheapest.total / devs)} per developer). Switching from ${highest.name} saves ${fmtUsd(savings)}/mo or ${fmtUsd(savings * 12)}/yr.`;
+
+    const minTotal = Math.min(...rows.map(r => r.total));
+    $('rows').innerHTML = rows.map(r => {
+      const cls = r.total === minTotal ? ' class="tt"' : '';
+      return `<tr${cls}><td>${r.name}</td><td class="num">${fmtUsd(r.seats)}</td><td class="num">${fmtUsd(r.usage)}</td><td class="num">${fmtUsd(r.total / devs)}</td><td class="num">${fmtUsd(r.total)}</td></tr>`;
+    }).join('');
+
+    const badge = $('s22bEchoBadge');
+    if (badge) {
+      badge.textContent = `${devs} devs at ${turns} turns/day lands lowest at ${fmtUsd(cheapest.total)}/mo via ${cheapest.name}`;
+    }
+  }
+
+  function buildSample() {
+    const s = lastState;
+    const lines = ['setup,devs,daily_turns,ctx_k,cache_pct,seat_usd,usage_usd,per_dev_usd,monthly_total_usd'];
+    s.rows.forEach(r => {
+      lines.push(`"${r.name}",${s.devs},${s.turns},${s.ctxK},${s.cachePct},${r.seats.toFixed(2)},${r.usage.toFixed(2)},${(r.total / s.devs).toFixed(2)},${r.total.toFixed(2)}`);
+    });
+    return lines.join('\n');
+  }
+
+  function proofText() {
+    return `Downloaded ml0x-cursor-vs-claude-code-roi.csv (${lastState.devs} devs, ${lastState.turns} turns/day). Get the full $29 Claude Code Workflow Pack below`;
+  }
+
+  ['devs', 'turns', 'ctxK', 'cachePct'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+
+  const sampleBtn = $('s22bSampleBtn');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function(){
+      const content = buildSample();
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ml0x-cursor-vs-claude-code-roi.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const b = $('s22bProofBanner');
+      if (b) {
+        b.textContent = proofText();
+        b.hidden = false;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-checkout]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (!e.isTrusted) return;
+      const targetUrl = btn.getAttribute('data-checkout');
+      if (!targetUrl) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
+</script>
+<script src="/assets/js/mlx-ui.js" defer></script>
+</body>
+</html>
