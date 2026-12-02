@@ -429,6 +429,22 @@ var MR_CONSENT_MODE = 'basic'; // 'basic' | 'advanced'
     if (HOME && a.getAttribute('data-track')) track('nav_click', { placement: placement(a) });
   }
   d.addEventListener('click', function (e) { try { onClick(e); } catch (err) {} }, true);
+  // Gated checkout handler (bubble phase so inline data-checkout handlers that call preventDefault do not double-open).
+  d.addEventListener('click', function (e) {
+    try {
+      if (e.defaultPrevented) return;
+      var t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || !t.closest) return;
+      var a = t.closest('[data-checkout]');
+      if (!a) return;
+      var targetUrl = a.getAttribute('data-checkout');
+      if (!targetUrl || !/^https:\/\/buy\.stripe\.com\//i.test(targetUrl)) return;
+      e.preventDefault();
+      if (e.isTrusted !== true) return;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {}
+  }, false);
   // Sprint 2026-11-19 lane S: footer GitHub Sponsors line. sponsor_click + button_click with site and the
   // line's data-cro id as placement. Same consent gate as every other event (track() queues until granted).
   function s7Sponsor(e) {
@@ -496,8 +512,8 @@ var MR_CONSENT_MODE = 'basic'; // 'basic' | 'advanced'
     waiting = [];
   }
   ['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'].forEach(function (t) { window.addEventListener(t, arm, { capture: true, passive: true }); });
-  document.querySelectorAll('a[href^="https://buy.stripe.com/"],a[data-cta][href="/pipeline/"],a[data-cta][href="/triage/"]').forEach(function (a) {
-    var href = a.href || '', product = '';
+  document.querySelectorAll('a[href^="https://buy.stripe.com/"],a[data-checkout^="https://buy.stripe.com/"],a[data-cta][href="/pipeline/"],a[data-cta][href="/triage/"]').forEach(function (a) {
+    var href = a.getAttribute('data-checkout') || a.href || '', product = '';
     Object.keys(products).some(function (key) {
       if (href.indexOf(key) >= 0) { product = products[key]; return true; }
       return false;
