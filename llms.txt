@@ -10,9 +10,19 @@
 - [Training Run Triage ($99)](https://ml0x.com/triage/): Diagnostic runbook and toolkit for failing LLM/ML training runs, loss spikes, OOM debugging, and checkpoint recovery. $99 once, 60-day refund.
 - [All 5 Production Pipelines](https://ml0x.com/x/): Index of all 5 pipelines built and run on 33 production sites (ml0x Pipeline, Training Run Triage, handsofflinks, toolsthatrank, aiwebsitepipeline).
 
-## Interactive AI Engineering, LLM & GPU Calculators (100 Free Browser Tools, 101 Directory URLs)
+## Interactive AI Engineering, LLM & GPU Calculators (108 Free Browser Tools, 109 Directory URLs)
 
 - [All Calculators Directory](https://ml0x.com/calculators/) Complete index of all interactive client-side ML, LLM, and GPU calculators.
+
+### 2026 LLM and GPU Production Calculators (Sprint 22)
+- [AI coding team seat and token budget calculator](https://ml0x.com/calculators/ai-coding-team-seat-budget.html) Model monthly AI coding spend across 5 to 250 developers by comparing seat licenses, API token overages, and Sonnet-first routing across 2026 tools.
+- [LLM context caching ROI calculator for 2026](https://ml0x.com/calculators/llm-context-caching-roi-2026.html) Calculate prompt cache write surcharges, read discounts, and net monthly savings across Claude 4, GPT-5, Gemini 2.5, and DeepSeek at your TTL and traffic.
+- [RAG vs long-context LLM cost calculator 2026](https://ml0x.com/calculators/rag-vs-long-context-cost-2026.html) Compare monthly vector RAG pipelines against direct 128K to 1M long-context prompts across query volume, corpus size, and cache hit rates in 2026.
+- [DeepSeek R1 self-host vs API cost calculator](https://ml0x.com/calculators/deepseek-r1-self-host-vs-api.html) Find the monthly token breakeven between DeepSeek R1 API pricing and self-hosting 671B FP8 or distilled 70B models on rented H200 and H100 clusters.
+- [Claude Code MCP server token budget calculator](https://ml0x.com/calculators/claude-code-mcp-token-budget.html) Measure hidden context tax from connected MCP server tool schemas in Claude Code and calculate monthly token savings from trimming unused servers.
+- [GPU inference concurrency and KV cache calculator](https://ml0x.com/calculators/gpu-inference-concurrency-calc.html) Calculate max concurrent LLM users, KV cache VRAM per request, and cluster GPU count for vLLM or SGLang on H100, H200, B200, and L40S hardware.
+- [AI agent guardrail latency and cost calculator](https://ml0x.com/calculators/ai-agent-guardrail-latency-calc.html) Model added P95 latency and monthly API spend from PII redaction, prompt-injection filters, and LLM-as-judge guardrails in sync or parallel pipelines.
+- [Multi-model LLM router savings calculator](https://ml0x.com/calculators/multi-model-router-savings-calc.html) Estimate monthly API savings from routing easy, medium, and hard prompts across Flash, Sonnet 4, and Opus 4 compared with a single frontier model.
 
 ### Flagship 2026 Pricing Matrix (Sprint 21)
 - [2026 LLM API pricing and throughput matrix](https://ml0x.com/calculators/llm-api-pricing-matrix-2026.html) Interactive filterable and sortable matrix comparing live monthly token bills, prompt cache discounts, and decode throughput across 10 major 2026 models with instant CSV export.
