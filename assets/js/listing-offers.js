@@ -40,7 +40,7 @@
       billing: 'One-time',
       priceText: '$15 once',
       placement: 'Directory listing with description, category tag, and direct outbound link',
-      stripeUrl: '',
+      stripeUrl: 'https://buy.stripe.com/14AbJ20g2a3S2BD8QR43T2c',
       ctaLabel: 'Pay $15 once via Stripe'
     },
     featured: {
@@ -50,7 +50,7 @@
       billing: 'Monthly',
       priceText: '$49/mo',
       placement: 'Dedicated Featured slot at the top of your category page (1 slot per category)',
-      stripeUrl: '',
+      stripeUrl: 'https://buy.stripe.com/aFaeVe0g2focccdgjj43T2d',
       ctaLabel: 'Claim Featured, $49/mo'
     },
     spotlight: {
@@ -60,7 +60,7 @@
       billing: 'Monthly',
       priceText: '$149/mo',
       placement: 'Top Spotlight placement on the main tools hub (capped at 3 active slots)',
-      stripeUrl: '',
+      stripeUrl: 'https://buy.stripe.com/28E5kE8My3Fugst6IJ43T2e',
       ctaLabel: 'Reserve Spotlight, $149/mo'
     }
   };
